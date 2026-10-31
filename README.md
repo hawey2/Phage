@@ -5,6 +5,10 @@ objects described in natural language and feedback from a frozen evaluator,
 discover feature sets that transfer across phage collections better than the
 sets biologists pick by hand?**
 
+> **All data here is simulated.** No real phage–host interaction dataset was
+> used, downloaded, or loaded. Every number in `results/` comes from
+> `src/phagesim/simulate.py`. See [Why a simulator](#why-a-simulator).
+
 Strain-level phage–host models score well in-collection and collapse on an
 independently assembled one. Our group's benchmark measured PhageHostLearn at
 AP 0.99 on its own data and AP 0.22 off-the-shelf on KlebPhaCol, with median
