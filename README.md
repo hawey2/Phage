@@ -97,6 +97,14 @@ everything.
 | [GenoPHI](https://www.nature.com/articles/s41564-026-02482-5) | cluster-aware splits, clade-signature filtering |
 | [bbag085](https://academic.oup.com/bib/article/27/1/bbag085/8499368) | lineage-aware splits, imbalance-aware metrics |
 
+## Results
+
+See [`reports/EXP1.md`](reports/EXP1.md). Headline: the LLM-guided search reaches
+AUPR 0.792 ± 0.040 on a held-out collection against 0.082 ± 0.011 for the
+hand-picked K-locus + RBP set and 0.405 ± 0.082 for random search at equal
+budget, using 30 columns instead of 371. Two pre-registered hypotheses did not
+survive; the report says which and why.
+
 ## Status
 
 Experiment 1 only, on simulated data. Real-data loaders are not written. See
