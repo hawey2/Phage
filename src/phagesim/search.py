@@ -1,0 +1,303 @@
+"""The search loop and its proposers.
+
+Structure follows LLM-FE (arXiv:2503.14434), which is itself LLM-SR
+(arXiv:2404.18400) applied to feature engineering: an island-structured archive
+of scored proposals, Boltzmann sampling within an island to build the k-shot
+context, and a fixed evaluator that decides everything.
+
+Every proposer below spends the same evaluator budget, so the comparison is
+about the quality of proposals, not the number of them.
+"""
+
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Any, Callable, Protocol
+
+import numpy as np
+
+from .catalogue import ALL_GROUPS, catalogue_card
+from .critic import critique, render
+from .evaluate import Benchmark, evaluate
+
+
+@dataclass
+class Record:
+    iteration: int
+    groups: list[str]
+    objective_value: float
+    critique_text: str
+    source: str
+    rationale: str = ""
+
+
+@dataclass
+class Archive:
+    n_islands: int = 3
+    tau: float = 0.08
+    islands: list[list[Record]] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if not self.islands:
+            self.islands = [[] for _ in range(self.n_islands)]
+
+    def add(self, island: int, rec: Record) -> None:
+        self.islands[island % self.n_islands].append(rec)
+
+    def best(self) -> Record | None:
+        all_recs = [r for isl in self.islands for r in isl]
+        return max(all_recs, key=lambda r: r.objective_value) if all_recs else None
+
+    def sample_context(self, island: int, k: int, rng: np.random.Generator) -> list[Record]:
+        pool = self.islands[island % self.n_islands]
+        if not pool:
+            return []
+        s = np.array([r.objective_value for r in pool])
+        w = np.exp((s - s.max()) / self.tau)
+        w = w / w.sum()
+        idx = rng.choice(len(pool), size=min(k, len(pool)), replace=False, p=w)
+        return [pool[int(i)] for i in sorted(idx, key=lambda i: pool[int(i)].objective_value)]
+
+
+class Proposer(Protocol):
+    name: str
+
+    def propose(self, iteration: int, context: list[Record], n: int) -> list[dict[str, Any]]:
+        """Return n proposals, each {"groups": [...], "rationale": str}."""
+
+
+class RandomProposer:
+    """Control: the LLM contributes nothing beyond picking a subset of that size."""
+
+    name = "random"
+
+    def __init__(self, seed: int = 0, size_range: tuple[int, int] = (3, 8)) -> None:
+        self.rng = np.random.default_rng(seed)
+        self.size_range = size_range
+
+    def propose(self, iteration: int, context: list[Record], n: int) -> list[dict[str, Any]]:
+        out = []
+        for _ in range(n):
+            k = int(self.rng.integers(self.size_range[0], self.size_range[1] + 1))
+            groups = list(self.rng.choice(ALL_GROUPS, size=k, replace=False))
+            out.append({"groups": groups, "rationale": "random subset"})
+        return out
+
+
+class GreedyForwardProposer:
+    """Classical automated selection at matched budget: forward selection over
+    whole annotation blocks, which is what RFE-style wrappers do (GenoPHI uses
+    recursive feature elimination with CatBoost)."""
+
+    name = "greedy_forward"
+
+    def __init__(self, seed: int = 0) -> None:
+        self.selected: list[str] = []
+        self.best_value = -1.0
+        self.rng = np.random.default_rng(seed)
+        self._queue: list[str] = []
+        self._refill()
+
+    def _refill(self) -> None:
+        """Candidates still to try at the current `selected` state, in a seeded
+        random order so the arm does not depend on catalogue ordering."""
+        remaining = [g for g in ALL_GROUPS if g not in self.selected]
+        self.rng.shuffle(remaining)
+        self._queue = remaining
+
+    def observe(self, groups: list[str], value: float) -> None:
+        if value > self.best_value:
+            self.best_value = value
+            self.selected = list(groups)
+            self._refill()  # a step was taken; start a fresh sweep
+
+    def propose(self, iteration: int, context: list[Record], n: int) -> list[dict[str, Any]]:
+        if not self._queue:
+            self._refill()
+        picks, self._queue = self._queue[:n], self._queue[n:]
+        return [
+            {"groups": sorted(set(self.selected + [g])), "rationale": f"forward step: add {g}"}
+            for g in picks
+        ]
+
+
+class TranscriptProposer:
+    """Replays proposals an LLM produced against this exact catalogue and these
+    exact critic reports.  Used when the run has no API credentials: the
+    reasoning is still an LLM's, and the transcript is the audit trail."""
+
+    name = "llm_transcript"
+
+    def __init__(self, path: str | Path, shuffle_feedback: bool = False, one_shot: bool = False):
+        self.path = Path(path)
+        self.one_shot = one_shot
+        self.shuffle_feedback = shuffle_feedback
+        self.entries: list[dict[str, Any]] = [
+            json.loads(line) for line in self.path.read_text().splitlines() if line.strip()
+        ]
+
+    def propose(self, iteration: int, context: list[Record], n: int) -> list[dict[str, Any]]:
+        first = min(e["iteration"] for e in self.entries)
+        if self.one_shot:
+            # Only the opening batch, written before any critic report existed.
+            batch = [e for e in self.entries if e["iteration"] == first] if iteration == first else []
+        else:
+            batch = [e for e in self.entries if e["iteration"] == iteration]
+        return [{"groups": e["groups"], "rationale": e.get("rationale", "")} for e in batch[:n]]
+
+
+class AnthropicProposer:
+    """Live proposer.  Requires ANTHROPIC_API_KEY; not exercised in the pilot run.
+
+    The prompt carries, in order: the task, the catalogue cards, the scoring
+    rule, and the k highest-scoring prior proposals with their critic reports.
+    That ordering is OPRO's meta-prompt with LLM-FE's k-shot demonstrations.
+    """
+
+    name = "llm_anthropic"
+
+    def __init__(self, model: str = "claude-opus-4-5", temperature: float = 0.8,
+                 anonymised: bool = False) -> None:
+        self.model, self.temperature, self.anonymised = model, temperature, anonymised
+
+    def build_prompt(self, context: list[Record], n: int) -> str:
+        cards = catalogue_card(self.anonymised)
+        lines = [
+            "You are selecting features for a strain-level phage-host interaction model.",
+            "Each pair is (bacterial strain genome, phage genome); the label is whether the",
+            "phage lyses the strain. You choose which annotation blocks enter the model.",
+            "",
+            "The model is scored by average precision on held-out bacterial LINEAGES, so a",
+            "block that identifies the lineage rather than the interaction will not help.",
+            "",
+            "Catalogue:",
+        ]
+        for c in cards:
+            lines.append(f"  {c['name']}  [{c['scope']}, {c['dim']} cols]  {c['description']}")
+        if context:
+            lines += ["", "Previously scored feature sets, worst to best:"]
+            for r in context:
+                lines += ["", r.critique_text]
+        lines += [
+            "",
+            f"Propose {n} new feature sets. For each, give a one-sentence mechanistic",
+            "rationale for every block you include. Return JSON:",
+            '[{"groups": ["..."], "rationale": "..."}]',
+        ]
+        return "\n".join(lines)
+
+    def propose(self, iteration: int, context: list[Record], n: int) -> list[dict[str, Any]]:
+        import os
+        import urllib.request
+
+        key = os.environ.get("ANTHROPIC_API_KEY")
+        if not key:
+            raise RuntimeError("ANTHROPIC_API_KEY not set; use --proposer llm_transcript")
+        body = json.dumps(
+            {
+                "model": self.model,
+                "max_tokens": 2000,
+                "temperature": self.temperature,
+                "messages": [{"role": "user", "content": self.build_prompt(context, n)}],
+            }
+        ).encode()
+        req = urllib.request.Request(
+            os.environ.get("ANTHROPIC_BASE_URL", "https://api.anthropic.com").rstrip("/")
+            + "/v1/messages",
+            data=body,
+            headers={
+                "content-type": "application/json",
+                "anthropic-version": "2023-06-01",
+                "x-api-key": key,
+            },
+        )
+        text = json.loads(urllib.request.urlopen(req, timeout=120).read())["content"][0]["text"]
+        start, end = text.find("["), text.rfind("]")
+        return json.loads(text[start : end + 1])[:n]
+
+
+def run_search(
+    bench: Benchmark,
+    proposer: Proposer,
+    budget: int = 30,
+    batch: int = 3,
+    objective: str = "val_gen",
+    seed_groups: list[str] | None = None,
+    n_islands: int = 3,
+    k_shot: int = 2,
+    rng_seed: int = 0,
+    on_record: Callable[[Record], None] | None = None,
+) -> dict[str, Any]:
+    """Spend `budget` evaluator calls.  Test tiers are never touched here."""
+    rng = np.random.default_rng(rng_seed)
+    archive = Archive(n_islands=n_islands)
+    trajectory: list[Record] = []
+    spent = 0
+
+    seed_groups = seed_groups or ["host.k_locus_type", "phage.rbp_family"]
+    res = evaluate(bench, seed_groups, objective=objective)
+    rec = Record(0, res["groups"], res["objective_value"], render(critique(bench, res, objective)), "seed")
+    spent += 1
+    for i in range(n_islands):
+        archive.add(i, rec)
+    trajectory.append(rec)
+    if on_record:
+        on_record(rec)
+
+    iteration = 0
+    while spent < budget:
+        iteration += 1
+        island = iteration % n_islands
+        context = archive.sample_context(island, k_shot, rng)
+        try:
+            proposals = proposer.propose(iteration, context, min(batch, budget - spent))
+        except Exception as exc:  # a proposer failure ends the run, loudly
+            return {"error": f"{type(exc).__name__}: {exc}", "trajectory": trajectory, "spent": spent}
+        if not proposals:
+            break
+        for p in proposals:
+            if spent >= budget:
+                break
+            groups = sorted({g for g in p["groups"] if g in ALL_GROUPS})
+            if not groups:
+                continue
+            res = evaluate(bench, groups, objective=objective)
+            spent += 1
+            rec = Record(
+                iteration,
+                res["groups"],
+                res["objective_value"],
+                render(critique(bench, res, objective)),
+                proposer.name,
+                p.get("rationale", ""),
+            )
+            archive.add(island, rec)
+            trajectory.append(rec)
+            if hasattr(proposer, "observe"):
+                proposer.observe(groups, res["objective_value"])  # type: ignore[attr-defined]
+            if on_record:
+                on_record(rec)
+        if iteration > budget * 2:
+            break
+
+    best = archive.best()
+    return {
+        "proposer": proposer.name,
+        "objective": objective,
+        "budget": budget,
+        "spent": spent,
+        "best_groups": best.groups if best else [],
+        "best_objective": best.objective_value if best else float("nan"),
+        "trajectory": [
+            {
+                "iteration": r.iteration,
+                "groups": r.groups,
+                "objective_value": r.objective_value,
+                "source": r.source,
+                "rationale": r.rationale,
+            }
+            for r in trajectory
+        ],
+    }

@@ -1,0 +1,2342 @@
+{
+  "experiment": "EXP1 - does LLM-guided feature search recover a transferable mechanism",
+  "budget_per_search_arm": 19,
+  "catalogue_size": 20,
+  "catalogue_total_dim": 371,
+  "primary": {
+    "world_seed": 20261031,
+    "bench_seed": 7,
+    "arms": {
+      "expert_phagehostlearn": {
+        "kind": "fixed",
+        "budget": 1,
+        "groups": [
+          "host.k_locus_type",
+          "phage.rbp_family"
+        ],
+        "n_groups": 2,
+        "dim": 80,
+        "val_in_aupr": 0.4816,
+        "val_gen_aupr": 0.1053,
+        "t1_unseen_strain": {
+          "aupr": 0.4536,
+          "mcc": 0.5377,
+          "hit@5": 0.84,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.7824
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.3329,
+          "mcc": 0.4733,
+          "hit@5": 0.6842,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.7824
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.0706,
+          "mcc": -0.0292,
+          "hit@5": 0.2857,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.7824
+        },
+        "generalisation_gap": 0.411,
+        "recovery": {
+          "mechanism_precision": 0.5,
+          "mechanism_recall": 0.167,
+          "useful_precision": 0.5,
+          "leak_rate": 0.5,
+          "n_leaky_selected": 1,
+          "n_selected": 2
+        }
+      },
+      "expert_gaborieau": {
+        "kind": "fixed",
+        "budget": 1,
+        "groups": [
+          "host.k_locus_type",
+          "host.o_antigen_type",
+          "host.lps_core",
+          "host.omp_alleles",
+          "host.lineage_st"
+        ],
+        "n_groups": 5,
+        "dim": 88,
+        "val_in_aupr": 0.1138,
+        "val_gen_aupr": 0.0397,
+        "t1_unseen_strain": {
+          "aupr": 0.1349,
+          "mcc": 0.1157,
+          "hit@5": 0.56,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.5137
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.1349,
+          "mcc": 0.1216,
+          "hit@5": 0.4737,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.5137
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.083,
+          "mcc": 0.0175,
+          "hit@5": 0.2857,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.5137
+        },
+        "generalisation_gap": 0.0308,
+        "recovery": {
+          "mechanism_precision": 0.2,
+          "mechanism_recall": 0.167,
+          "useful_precision": 0.4,
+          "leak_rate": 0.2,
+          "n_leaky_selected": 1,
+          "n_selected": 5
+        }
+      },
+      "per_entity_all": {
+        "kind": "fixed",
+        "budget": 1,
+        "groups": [
+          "host.k_locus_type",
+          "host.o_antigen_type",
+          "host.lps_core",
+          "host.lineage_st",
+          "host.omp_alleles",
+          "host.defence_systems",
+          "host.accessory_gene_pa",
+          "host.composition",
+          "phage.depolymerase_k_specificity",
+          "phage.rbp_family",
+          "phage.tail_fiber_class",
+          "phage.anti_defence_systems",
+          "phage.o_binding_targets",
+          "phage.composition"
+        ],
+        "n_groups": 14,
+        "dim": 362,
+        "val_in_aupr": 0.697,
+        "val_gen_aupr": 0.3991,
+        "t1_unseen_strain": {
+          "aupr": 0.6056,
+          "mcc": 0.5557,
+          "hit@5": 0.92,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.4428
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.5485,
+          "mcc": 0.5071,
+          "hit@5": 0.8553,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.4428
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.3682,
+          "mcc": 0.4315,
+          "hit@5": 0.7311,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.4428
+        },
+        "generalisation_gap": 0.3288,
+        "recovery": {
+          "mechanism_precision": 0.286,
+          "mechanism_recall": 0.667,
+          "useful_precision": 0.5,
+          "leak_rate": 0.214,
+          "n_leaky_selected": 3,
+          "n_selected": 14
+        }
+      },
+      "all_groups": {
+        "kind": "fixed",
+        "budget": 1,
+        "groups": [
+          "host.k_locus_type",
+          "host.o_antigen_type",
+          "host.lps_core",
+          "host.lineage_st",
+          "host.omp_alleles",
+          "host.defence_systems",
+          "host.accessory_gene_pa",
+          "host.composition",
+          "phage.depolymerase_k_specificity",
+          "phage.rbp_family",
+          "phage.tail_fiber_class",
+          "phage.anti_defence_systems",
+          "phage.o_binding_targets",
+          "phage.composition",
+          "pair.capsule_depolymerase_match",
+          "pair.o_antigen_match",
+          "pair.defence_escape",
+          "pair.rbp_family_x_lineage_affinity",
+          "pair.rbp_family_x_capsule_affinity",
+          "pair.gc_difference"
+        ],
+        "n_groups": 20,
+        "dim": 371,
+        "val_in_aupr": 0.9083,
+        "val_gen_aupr": 0.7454,
+        "t1_unseen_strain": {
+          "aupr": 0.8341,
+          "mcc": 0.8353,
+          "hit@5": 1.0,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.1351
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.7787,
+          "mcc": 0.7718,
+          "hit@5": 0.9079,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.1351
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.7936,
+          "mcc": 0.6721,
+          "hit@5": 0.9832,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.1351
+        },
+        "generalisation_gap": 0.1147,
+        "recovery": {
+          "mechanism_precision": 0.3,
+          "mechanism_recall": 1.0,
+          "useful_precision": 0.5,
+          "leak_rate": 0.25,
+          "n_leaky_selected": 5,
+          "n_selected": 20
+        }
+      },
+      "single_best_oracle_hint": {
+        "kind": "fixed",
+        "budget": 1,
+        "groups": [
+          "pair.capsule_depolymerase_match"
+        ],
+        "n_groups": 1,
+        "dim": 1,
+        "val_in_aupr": 0.3453,
+        "val_gen_aupr": 0.1024,
+        "t1_unseen_strain": {
+          "aupr": 0.4063,
+          "mcc": 0.0,
+          "hit@5": 0.92,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.955
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.327,
+          "mcc": 0.0,
+          "hit@5": 0.6711,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.955
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.3909,
+          "mcc": 0.0,
+          "hit@5": 0.8151,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.955
+        },
+        "generalisation_gap": -0.0456,
+        "recovery": {
+          "mechanism_precision": 1.0,
+          "mechanism_recall": 0.167,
+          "useful_precision": 1.0,
+          "leak_rate": 0.0,
+          "n_leaky_selected": 0,
+          "n_selected": 1
+        }
+      },
+      "random_search_val_gen": {
+        "kind": "search",
+        "objective": "val_gen",
+        "budget": 19,
+        "spent": 19,
+        "seconds": 92.4,
+        "trajectory": [
+          {
+            "iteration": 0,
+            "objective_value": 0.1053,
+            "groups": [
+              "host.k_locus_type",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.4204,
+            "groups": [
+              "host.k_locus_type",
+              "host.lps_core",
+              "host.omp_alleles",
+              "pair.gc_difference",
+              "pair.o_antigen_match",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.composition",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.4492,
+            "groups": [
+              "host.o_antigen_type",
+              "host.omp_alleles",
+              "pair.gc_difference",
+              "pair.o_antigen_match",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.anti_defence_systems",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.0602,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.o_antigen_type",
+              "pair.gc_difference"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.4353,
+            "groups": [
+              "host.k_locus_type",
+              "host.lps_core",
+              "pair.capsule_depolymerase_match",
+              "pair.o_antigen_match"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.4408,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type",
+              "pair.capsule_depolymerase_match",
+              "phage.o_binding_targets",
+              "phage.rbp_family",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.1202,
+            "groups": [
+              "host.defence_systems",
+              "host.lineage_st",
+              "host.omp_alleles",
+              "pair.defence_escape",
+              "phage.o_binding_targets",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.6526,
+            "groups": [
+              "host.composition",
+              "host.defence_systems",
+              "host.k_locus_type",
+              "host.lineage_st",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.2985,
+            "groups": [
+              "host.composition",
+              "host.defence_systems",
+              "host.lps_core",
+              "pair.capsule_depolymerase_match",
+              "pair.gc_difference",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.1512,
+            "groups": [
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.gc_difference",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.0499,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.lps_core",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.128,
+            "groups": [
+              "host.omp_alleles",
+              "pair.defence_escape",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.1677,
+            "groups": [
+              "host.defence_systems",
+              "host.omp_alleles",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.composition",
+              "phage.o_binding_targets"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.4346,
+            "groups": [
+              "host.lineage_st",
+              "host.o_antigen_type",
+              "phage.anti_defence_systems",
+              "phage.o_binding_targets"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.628,
+            "groups": [
+              "host.defence_systems",
+              "host.lps_core",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.0396,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.lps_core",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.2848,
+            "groups": [
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.gc_difference",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.2498,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.gc_difference"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.239,
+            "groups": [
+              "host.composition",
+              "host.defence_systems",
+              "host.k_locus_type",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.anti_defence_systems",
+              "phage.depolymerase_k_specificity"
+            ]
+          }
+        ],
+        "groups": [
+          "host.composition",
+          "host.defence_systems",
+          "host.k_locus_type",
+          "host.lineage_st",
+          "pair.defence_escape",
+          "pair.o_antigen_match",
+          "phage.anti_defence_systems",
+          "phage.rbp_family"
+        ],
+        "n_groups": 8,
+        "dim": 130,
+        "val_in_aupr": 0.8745,
+        "val_gen_aupr": 0.6526,
+        "t1_unseen_strain": {
+          "aupr": 0.771,
+          "mcc": 0.7794,
+          "hit@5": 0.96,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.7852
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.7913,
+          "mcc": 0.8223,
+          "hit@5": 0.9342,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.7852
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.4621,
+          "mcc": 0.5085,
+          "hit@5": 0.9244,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.7852
+        },
+        "generalisation_gap": 0.4124,
+        "recovery": {
+          "mechanism_precision": 0.5,
+          "mechanism_recall": 0.667,
+          "useful_precision": 0.625,
+          "leak_rate": 0.25,
+          "n_leaky_selected": 2,
+          "n_selected": 8
+        }
+      },
+      "random_search_val_in": {
+        "kind": "search",
+        "objective": "val_in",
+        "budget": 19,
+        "spent": 19,
+        "seconds": 106.7,
+        "trajectory": [
+          {
+            "iteration": 0,
+            "objective_value": 0.4816,
+            "groups": [
+              "host.k_locus_type",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.891,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.depolymerase_k_specificity",
+              "phage.o_binding_targets",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.6516,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.anti_defence_systems",
+              "phage.o_binding_targets",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.4984,
+            "groups": [
+              "host.k_locus_type",
+              "host.omp_alleles",
+              "pair.gc_difference",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.composition",
+              "phage.o_binding_targets",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.1068,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.composition",
+              "host.k_locus_type",
+              "host.lineage_st"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.3794,
+            "groups": [
+              "host.k_locus_type",
+              "host.omp_alleles",
+              "pair.defence_escape",
+              "pair.gc_difference",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.7081,
+            "groups": [
+              "host.composition",
+              "host.defence_systems",
+              "host.k_locus_type",
+              "host.omp_alleles",
+              "pair.o_antigen_match",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.8095,
+            "groups": [
+              "host.defence_systems",
+              "host.lineage_st",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.o_antigen_match",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.composition",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.3858,
+            "groups": [
+              "host.defence_systems",
+              "host.lineage_st",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.3468,
+            "groups": [
+              "host.k_locus_type",
+              "host.lps_core",
+              "pair.rbp_family_x_lineage_affinity"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.5707,
+            "groups": [
+              "host.composition",
+              "host.o_antigen_type",
+              "host.omp_alleles",
+              "pair.rbp_family_x_capsule_affinity",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.o_binding_targets",
+              "phage.rbp_family",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.661,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.composition",
+              "host.defence_systems",
+              "host.o_antigen_type",
+              "pair.gc_difference",
+              "pair.o_antigen_match",
+              "phage.composition"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.5483,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.defence_systems",
+              "host.o_antigen_type",
+              "phage.anti_defence_systems",
+              "phage.composition",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.5508,
+            "groups": [
+              "host.defence_systems",
+              "host.lineage_st",
+              "pair.capsule_depolymerase_match",
+              "pair.gc_difference",
+              "phage.o_binding_targets",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.4866,
+            "groups": [
+              "host.k_locus_type",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.269,
+            "groups": [
+              "host.lineage_st",
+              "host.lps_core",
+              "pair.rbp_family_x_lineage_affinity"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.2202,
+            "groups": [
+              "pair.defence_escape",
+              "pair.gc_difference",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.611,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.k_locus_type",
+              "host.o_antigen_type",
+              "pair.o_antigen_match",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.o_binding_targets"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.1455,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.defence_systems",
+              "host.o_antigen_type",
+              "pair.defence_escape"
+            ]
+          }
+        ],
+        "groups": [
+          "host.k_locus_type",
+          "host.lineage_st",
+          "pair.defence_escape",
+          "pair.o_antigen_match",
+          "phage.anti_defence_systems",
+          "phage.depolymerase_k_specificity",
+          "phage.o_binding_targets",
+          "phage.rbp_family"
+        ],
+        "n_groups": 8,
+        "dim": 170,
+        "val_in_aupr": 0.891,
+        "val_gen_aupr": 0.6708,
+        "t1_unseen_strain": {
+          "aupr": 0.8055,
+          "mcc": 0.7292,
+          "hit@5": 0.96,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.9801
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.7979,
+          "mcc": 0.6115,
+          "hit@5": 0.9079,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.9801
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.6236,
+          "mcc": 0.5879,
+          "hit@5": 0.9412,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.9801
+        },
+        "generalisation_gap": 0.2674,
+        "recovery": {
+          "mechanism_precision": 0.5,
+          "mechanism_recall": 0.667,
+          "useful_precision": 0.75,
+          "leak_rate": 0.25,
+          "n_leaky_selected": 2,
+          "n_selected": 8
+        }
+      },
+      "greedy_forward_val_gen": {
+        "kind": "search",
+        "objective": "val_gen",
+        "budget": 19,
+        "spent": 19,
+        "seconds": 57.9,
+        "trajectory": [
+          {
+            "iteration": 0,
+            "objective_value": 0.1053,
+            "groups": [
+              "host.k_locus_type",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.041,
+            "groups": [
+              "host.k_locus_type"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.043,
+            "groups": [
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.0396,
+            "groups": [
+              "host.lps_core"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.0471,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.0414,
+            "groups": [
+              "host.lps_core",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.0432,
+            "groups": [
+              "host.lineage_st",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.0454,
+            "groups": [
+              "host.k_locus_type",
+              "host.lps_core",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.0491,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.0371,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type",
+              "host.omp_alleles"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.0469,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.lps_core",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.0369,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.o_antigen_type",
+              "host.omp_alleles"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.0466,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.0469,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.lps_core",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.0369,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.o_antigen_type",
+              "host.omp_alleles"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.0466,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.0469,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.lps_core",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.0369,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.o_antigen_type",
+              "host.omp_alleles"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.0466,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "host.lineage_st",
+              "host.o_antigen_type"
+            ]
+          }
+        ],
+        "groups": [
+          "host.k_locus_type",
+          "phage.rbp_family"
+        ],
+        "n_groups": 2,
+        "dim": 80,
+        "val_in_aupr": 0.4816,
+        "val_gen_aupr": 0.1053,
+        "t1_unseen_strain": {
+          "aupr": 0.4536,
+          "mcc": 0.5377,
+          "hit@5": 0.84,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.7824
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.3329,
+          "mcc": 0.4733,
+          "hit@5": 0.6842,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.7824
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.0706,
+          "mcc": -0.0292,
+          "hit@5": 0.2857,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.7824
+        },
+        "generalisation_gap": 0.411,
+        "recovery": {
+          "mechanism_precision": 0.5,
+          "mechanism_recall": 0.167,
+          "useful_precision": 0.5,
+          "leak_rate": 0.5,
+          "n_leaky_selected": 1,
+          "n_selected": 2
+        }
+      },
+      "greedy_forward_val_in": {
+        "kind": "search",
+        "objective": "val_in",
+        "budget": 19,
+        "spent": 19,
+        "seconds": 43.1,
+        "trajectory": [
+          {
+            "iteration": 0,
+            "objective_value": 0.4816,
+            "groups": [
+              "host.k_locus_type",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.1069,
+            "groups": [
+              "host.k_locus_type"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.0819,
+            "groups": [
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.0768,
+            "groups": [
+              "host.lps_core"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.1007,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.1051,
+            "groups": [
+              "host.k_locus_type",
+              "host.lps_core"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.1055,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.1007,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.1051,
+            "groups": [
+              "host.k_locus_type",
+              "host.lps_core"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.1055,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.1007,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.1051,
+            "groups": [
+              "host.k_locus_type",
+              "host.lps_core"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.1055,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.1007,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.1051,
+            "groups": [
+              "host.k_locus_type",
+              "host.lps_core"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.1055,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.1007,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.1051,
+            "groups": [
+              "host.k_locus_type",
+              "host.lps_core"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.1055,
+            "groups": [
+              "host.k_locus_type",
+              "host.lineage_st"
+            ]
+          }
+        ],
+        "groups": [
+          "host.k_locus_type",
+          "phage.rbp_family"
+        ],
+        "n_groups": 2,
+        "dim": 80,
+        "val_in_aupr": 0.4816,
+        "val_gen_aupr": 0.1053,
+        "t1_unseen_strain": {
+          "aupr": 0.4536,
+          "mcc": 0.5377,
+          "hit@5": 0.84,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.7824
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.3329,
+          "mcc": 0.4733,
+          "hit@5": 0.6842,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.7824
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.0706,
+          "mcc": -0.0292,
+          "hit@5": 0.2857,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.7824
+        },
+        "generalisation_gap": 0.411,
+        "recovery": {
+          "mechanism_precision": 0.5,
+          "mechanism_recall": 0.167,
+          "useful_precision": 0.5,
+          "leak_rate": 0.5,
+          "n_leaky_selected": 1,
+          "n_selected": 2
+        }
+      },
+      "anonymised_control": {
+        "kind": "search",
+        "objective": "val_gen",
+        "budget": 19,
+        "spent": 19,
+        "seconds": 114.9,
+        "trajectory": [
+          {
+            "iteration": 0,
+            "objective_value": 0.1053,
+            "groups": [
+              "host.k_locus_type",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.0916,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.lps_core",
+              "pair.capsule_depolymerase_match",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.rbp_family",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.0819,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.omp_alleles",
+              "pair.rbp_family_x_capsule_affinity",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.depolymerase_k_specificity",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.232,
+            "groups": [
+              "host.defence_systems",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.gc_difference",
+              "phage.o_binding_targets",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.1613,
+            "groups": [
+              "host.composition",
+              "host.lineage_st",
+              "pair.defence_escape",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.depolymerase_k_specificity",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.5321,
+            "groups": [
+              "host.composition",
+              "host.o_antigen_type",
+              "pair.defence_escape",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.depolymerase_k_specificity",
+              "phage.o_binding_targets"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.5128,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "pair.o_antigen_match",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.anti_defence_systems",
+              "phage.o_binding_targets"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.4429,
+            "groups": [
+              "host.lps_core",
+              "host.omp_alleles",
+              "pair.gc_difference",
+              "pair.o_antigen_match",
+              "phage.composition",
+              "phage.o_binding_targets"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.1032,
+            "groups": [
+              "host.k_locus_type",
+              "host.omp_alleles",
+              "pair.defence_escape",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.anti_defence_systems",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.3207,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.o_antigen_type",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "phage.depolymerase_k_specificity",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.1717,
+            "groups": [
+              "host.composition",
+              "host.lps_core",
+              "pair.capsule_depolymerase_match",
+              "pair.rbp_family_x_lineage_affinity",
+              "phage.anti_defence_systems",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.5156,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "pair.gc_difference",
+              "pair.o_antigen_match",
+              "phage.depolymerase_k_specificity",
+              "phage.o_binding_targets"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.6518,
+            "groups": [
+              "host.o_antigen_type",
+              "host.omp_alleles",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.composition",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.3939,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.o_antigen_type",
+              "pair.capsule_depolymerase_match",
+              "pair.gc_difference",
+              "phage.composition",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.5014,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.lps_core",
+              "pair.capsule_depolymerase_match",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.1609,
+            "groups": [
+              "host.lps_core",
+              "host.o_antigen_type",
+              "pair.gc_difference",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.depolymerase_k_specificity",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.1257,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.composition",
+              "pair.gc_difference",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.anti_defence_systems",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.1048,
+            "groups": [
+              "host.lineage_st",
+              "host.lps_core",
+              "pair.gc_difference",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.depolymerase_k_specificity",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.4694,
+            "groups": [
+              "host.accessory_gene_pa",
+              "host.composition",
+              "pair.capsule_depolymerase_match",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.rbp_family"
+            ]
+          }
+        ],
+        "groups": [
+          "host.o_antigen_type",
+          "host.omp_alleles",
+          "pair.defence_escape",
+          "pair.o_antigen_match",
+          "phage.composition",
+          "phage.rbp_family"
+        ],
+        "n_groups": 6,
+        "dim": 63,
+        "val_in_aupr": 0.6755,
+        "val_gen_aupr": 0.6518,
+        "t1_unseen_strain": {
+          "aupr": 0.4295,
+          "mcc": 0.4787,
+          "hit@5": 0.92,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.9764
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.6386,
+          "mcc": 0.514,
+          "hit@5": 0.9342,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.9764
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.4509,
+          "mcc": 0.527,
+          "hit@5": 0.9244,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.9764
+        },
+        "generalisation_gap": 0.2246,
+        "recovery": {
+          "mechanism_precision": 0.167,
+          "mechanism_recall": 0.167,
+          "useful_precision": 0.5,
+          "leak_rate": 0.167,
+          "n_leaky_selected": 1,
+          "n_selected": 6
+        }
+      },
+      "llm_loop_val_gen": {
+        "kind": "search",
+        "objective": "val_gen",
+        "budget": 19,
+        "spent": 19,
+        "seconds": 78.2,
+        "trajectory": [
+          {
+            "iteration": 0,
+            "objective_value": 0.1053,
+            "groups": [
+              "host.k_locus_type",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.2645,
+            "groups": [
+              "host.k_locus_type",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.449,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type",
+              "pair.capsule_depolymerase_match",
+              "pair.o_antigen_match"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.1687,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "phage.anti_defence_systems",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.7208,
+            "groups": [
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.7852,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.7506,
+            "groups": [
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.7434,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.7637,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.7826,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.o_binding_targets"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.7753,
+            "groups": [
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.7746,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.7585,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.6998,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.7902,
+            "groups": [
+              "host.defence_systems",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.7404,
+            "groups": [
+              "host.defence_systems",
+              "host.lps_core",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.7574,
+            "groups": [
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.7709,
+            "groups": [
+              "host.defence_systems",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.7718,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          }
+        ],
+        "groups": [
+          "host.defence_systems",
+          "host.omp_alleles",
+          "pair.capsule_depolymerase_match",
+          "pair.defence_escape",
+          "pair.o_antigen_match",
+          "phage.anti_defence_systems"
+        ],
+        "n_groups": 6,
+        "dim": 30,
+        "val_in_aupr": 0.8954,
+        "val_gen_aupr": 0.7902,
+        "t1_unseen_strain": {
+          "aupr": 0.8119,
+          "mcc": 0.8823,
+          "hit@5": 1.0,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.9309
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.8507,
+          "mcc": 0.8488,
+          "hit@5": 0.9211,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.9309
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.8165,
+          "mcc": 0.8671,
+          "hit@5": 0.9832,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.9309
+        },
+        "generalisation_gap": 0.0789,
+        "recovery": {
+          "mechanism_precision": 0.667,
+          "mechanism_recall": 0.667,
+          "useful_precision": 0.833,
+          "leak_rate": 0.0,
+          "n_leaky_selected": 0,
+          "n_selected": 6
+        }
+      },
+      "llm_loop_selected_by_val_in": {
+        "kind": "search",
+        "objective": "val_in",
+        "budget": 19,
+        "spent": 19,
+        "seconds": 79.5,
+        "trajectory": [
+          {
+            "iteration": 0,
+            "objective_value": 0.4816,
+            "groups": [
+              "host.k_locus_type",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.6297,
+            "groups": [
+              "host.k_locus_type",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.6241,
+            "groups": [
+              "host.k_locus_type",
+              "host.o_antigen_type",
+              "pair.capsule_depolymerase_match",
+              "pair.o_antigen_match"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.5103,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "phage.anti_defence_systems",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.8771,
+            "groups": [
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.8874,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 2,
+            "objective_value": 0.8704,
+            "groups": [
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.8836,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.depolymerase_k_specificity"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.887,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 3,
+            "objective_value": 0.8878,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.o_binding_targets"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.8995,
+            "groups": [
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.8884,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match"
+            ]
+          },
+          {
+            "iteration": 4,
+            "objective_value": 0.8907,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.8838,
+            "groups": [
+              "host.defence_systems",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "pair.rbp_family_x_capsule_affinity",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.8954,
+            "groups": [
+              "host.defence_systems",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 5,
+            "objective_value": 0.8842,
+            "groups": [
+              "host.defence_systems",
+              "host.lps_core",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.8983,
+            "groups": [
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.897,
+            "groups": [
+              "host.defence_systems",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 6,
+            "objective_value": 0.8929,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          }
+        ],
+        "groups": [
+          "pair.capsule_depolymerase_match",
+          "pair.defence_escape",
+          "pair.o_antigen_match",
+          "phage.anti_defence_systems"
+        ],
+        "n_groups": 4,
+        "dim": 14,
+        "val_in_aupr": 0.8995,
+        "val_gen_aupr": 0.7753,
+        "t1_unseen_strain": {
+          "aupr": 0.7854,
+          "mcc": 0.8718,
+          "hit@5": 1.0,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.9781
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.8237,
+          "mcc": 0.8372,
+          "hit@5": 0.8947,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.9781
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.8284,
+          "mcc": 0.845,
+          "hit@5": 0.9916,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.9781
+        },
+        "generalisation_gap": 0.0711,
+        "recovery": {
+          "mechanism_precision": 0.75,
+          "mechanism_recall": 0.5,
+          "useful_precision": 1.0,
+          "leak_rate": 0.0,
+          "n_leaky_selected": 0,
+          "n_selected": 4
+        }
+      },
+      "llm_one_shot": {
+        "kind": "search",
+        "objective": "val_gen",
+        "budget": 4,
+        "spent": 4,
+        "seconds": 19.3,
+        "trajectory": [
+          {
+            "iteration": 0,
+            "objective_value": 0.1053,
+            "groups": [
+              "host.k_locus_type",
+              "phage.rbp_family"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.7574,
+            "groups": [
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.7709,
+            "groups": [
+              "host.defence_systems",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems",
+              "phage.tail_fiber_class"
+            ]
+          },
+          {
+            "iteration": 1,
+            "objective_value": 0.7718,
+            "groups": [
+              "host.defence_systems",
+              "host.k_locus_type",
+              "host.omp_alleles",
+              "pair.capsule_depolymerase_match",
+              "pair.defence_escape",
+              "pair.o_antigen_match",
+              "phage.anti_defence_systems"
+            ]
+          }
+        ],
+        "groups": [
+          "host.defence_systems",
+          "host.k_locus_type",
+          "host.omp_alleles",
+          "pair.capsule_depolymerase_match",
+          "pair.defence_escape",
+          "pair.o_antigen_match",
+          "phage.anti_defence_systems"
+        ],
+        "n_groups": 7,
+        "dim": 70,
+        "val_in_aupr": 0.8929,
+        "val_gen_aupr": 0.7718,
+        "t1_unseen_strain": {
+          "aupr": 0.8114,
+          "mcc": 0.8599,
+          "hit@5": 1.0,
+          "n": 1800,
+          "positives": 163,
+          "threshold": 0.95
+        },
+        "t2_unseen_phage": {
+          "aupr": 0.8485,
+          "mcc": 0.8488,
+          "hit@5": 0.9474,
+          "n": 1854,
+          "positives": 160,
+          "threshold": 0.95
+        },
+        "t3_unseen_collection": {
+          "aupr": 0.8159,
+          "mcc": 0.8426,
+          "hit@5": 0.9832,
+          "n": 8400,
+          "positives": 620,
+          "threshold": 0.95
+        },
+        "generalisation_gap": 0.077,
+        "recovery": {
+          "mechanism_precision": 0.714,
+          "mechanism_recall": 0.833,
+          "useful_precision": 0.857,
+          "leak_rate": 0.0,
+          "n_leaky_selected": 0,
+          "n_selected": 7
+        }
+      }
+    },
+    "truth": {
+      "causal_groups": [
+        "host.k_locus_type",
+        "host.defence_systems",
+        "phage.depolymerase_k_specificity",
+        "phage.anti_defence_systems",
+        "pair.capsule_depolymerase_match",
+        "pair.defence_escape"
+      ],
+      "partly_causal_groups": [
+        "host.o_antigen_type",
+        "phage.o_binding_targets",
+        "pair.o_antigen_match",
+        "phage.tail_fiber_class"
+      ],
+      "leaky_groups": [
+        "host.lineage_st",
+        "host.accessory_gene_pa",
+        "phage.rbp_family",
+        "pair.rbp_family_x_lineage_affinity",
+        "pair.rbp_family_x_capsule_affinity"
+      ]
+    }
+  },
+  "replication": {
+    "seeds": [
+      20261131,
+      20261231,
+      20261331,
+      20261431
+    ],
+    "t3_aupr": {
+      "expert_phagehostlearn": {
+        "mean": 0.0822,
+        "sd": 0.0115,
+        "values": [
+          0.0642,
+          0.0939,
+          0.0801,
+          0.0904
+        ]
+      },
+      "expert_gaborieau": {
+        "mean": 0.0655,
+        "sd": 0.008,
+        "values": [
+          0.0599,
+          0.0605,
+          0.0793,
+          0.0622
+        ]
+      },
+      "per_entity_all": {
+        "mean": 0.1817,
+        "sd": 0.0473,
+        "values": [
+          0.188,
+          0.2067,
+          0.2285,
+          0.1036
+        ]
+      },
+      "all_groups": {
+        "mean": 0.7802,
+        "sd": 0.0282,
+        "values": [
+          0.8018,
+          0.7354,
+          0.8067,
+          0.7768
+        ]
+      },
+      "single_best_oracle_hint": {
+        "mean": 0.3215,
+        "sd": 0.0424,
+        "values": [
+          0.3666,
+          0.2647,
+          0.2968,
+          0.3577
+        ]
+      },
+      "random_search_val_gen": {
+        "mean": 0.405,
+        "sd": 0.0817,
+        "values": [
+          0.3176,
+          0.5053,
+          0.4653,
+          0.3317
+        ]
+      },
+      "random_search_val_in": {
+        "mean": 0.4787,
+        "sd": 0.0733,
+        "values": [
+          0.4599,
+          0.5949,
+          0.4681,
+          0.392
+        ]
+      },
+      "greedy_forward_val_gen": {
+        "mean": 0.0822,
+        "sd": 0.0115,
+        "values": [
+          0.0642,
+          0.0939,
+          0.0801,
+          0.0904
+        ]
+      },
+      "greedy_forward_val_in": {
+        "mean": 0.0822,
+        "sd": 0.0115,
+        "values": [
+          0.0642,
+          0.0939,
+          0.0801,
+          0.0904
+        ]
+      },
+      "anonymised_control": {
+        "mean": 0.3942,
+        "sd": 0.0706,
+        "values": [
+          0.3005,
+          0.4496,
+          0.474,
+          0.3525
+        ]
+      },
+      "llm_loop_val_gen": {
+        "mean": 0.7917,
+        "sd": 0.0403,
+        "values": [
+          0.8128,
+          0.7308,
+          0.8393,
+          0.7839
+        ]
+      },
+      "llm_loop_selected_by_val_in": {
+        "mean": 0.7909,
+        "sd": 0.0341,
+        "values": [
+          0.8051,
+          0.7401,
+          0.8336,
+          0.7847
+        ]
+      },
+      "llm_one_shot": {
+        "mean": 0.7859,
+        "sd": 0.034,
+        "values": [
+          0.8138,
+          0.736,
+          0.8205,
+          0.7732
+        ]
+      }
+    },
+    "generalisation_gap": {
+      "expert_phagehostlearn": {
+        "mean": 0.2593,
+        "sd": 0.1195
+      },
+      "expert_gaborieau": {
+        "mean": 0.0136,
+        "sd": 0.0249
+      },
+      "per_entity_all": {
+        "mean": 0.3446,
+        "sd": 0.0335
+      },
+      "all_groups": {
+        "mean": -0.0029,
+        "sd": 0.0842
+      },
+      "single_best_oracle_hint": {
+        "mean": -0.0135,
+        "sd": 0.0987
+      },
+      "random_search_val_gen": {
+        "mean": 0.3225,
+        "sd": 0.0405
+      },
+      "random_search_val_in": {
+        "mean": 0.2633,
+        "sd": 0.0509
+      },
+      "greedy_forward_val_gen": {
+        "mean": 0.2593,
+        "sd": 0.1195
+      },
+      "greedy_forward_val_in": {
+        "mean": 0.2593,
+        "sd": 0.1195
+      },
+      "anonymised_control": {
+        "mean": 0.1646,
+        "sd": 0.0429
+      },
+      "llm_loop_val_gen": {
+        "mean": 0.0071,
+        "sd": 0.0751
+      },
+      "llm_loop_selected_by_val_in": {
+        "mean": 0.0153,
+        "sd": 0.0682
+      },
+      "llm_one_shot": {
+        "mean": 0.0072,
+        "sd": 0.0767
+      }
+    }
+  }
+}

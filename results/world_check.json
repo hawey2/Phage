@@ -1,0 +1,67 @@
+{
+  "collections": {
+    "A": {
+      "hosts": 180,
+      "phages": 90,
+      "pairs": 16200,
+      "positive_rate": 0.0402,
+      "distinct_k_types": 27,
+      "distinct_rbp_families": 20
+    },
+    "B": {
+      "hosts": 120,
+      "phages": 70,
+      "pairs": 8400,
+      "positive_rate": 0.084,
+      "distinct_k_types": 27,
+      "distinct_rbp_families": 20
+    }
+  },
+  "rbp_family_overlap_between_collections": 0,
+  "splits": {
+    "train": {
+      "pairs": 7416,
+      "positive_rate": 0.0394
+    },
+    "val_in": {
+      "pairs": 1800,
+      "positive_rate": 0.0372
+    },
+    "val_gen": {
+      "pairs": 1944,
+      "positive_rate": 0.0298
+    },
+    "test_t1_unseen_strain": {
+      "pairs": 1800,
+      "positive_rate": 0.0667
+    },
+    "test_t2_unseen_phage": {
+      "pairs": 1854,
+      "positive_rate": 0.0356
+    },
+    "test_t3_unseen_collection": {
+      "pairs": 8400,
+      "positive_rate": 0.084
+    }
+  },
+  "collapse_check": {
+    "leaky_set": {
+      "groups": [
+        "host.lineage_st",
+        "phage.rbp_family"
+      ],
+      "val_in_aupr": 0.0778,
+      "test_t3_aupr": 0.0878,
+      "gap": -0.01
+    },
+    "mechanistic_set": {
+      "groups": [
+        "pair.capsule_depolymerase_match",
+        "pair.defence_escape"
+      ],
+      "val_in_aupr": 0.3964,
+      "test_t3_aupr": 0.7216,
+      "gap": -0.3252
+    }
+  }
+}
