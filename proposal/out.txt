@@ -1,0 +1,276 @@
+                  Can an LLM Discover the Features? Automated Feature
+                     Discovery for Phage–Host Interaction Prediction
+
+
+                                        Nguyen Cong Nam 1 Nguyen Ngoc Han 1
+
+
+                         Abstract                                    (C2) The feature set, not the model, is the bottleneck: pre-
+                                                                     dictors changed architecture — random forests, deep net-
+     Predicting which bacteriophage lyses which bac-                 works, protein language models — while reusing the same
+     terial strain is a sparse link-prediction problem               human-curated feature families, and adding one is a manual
+     whose hard part is not the classifier but the fea-              research act. (C3) Generalisation collapses off-collection:
+     ture set, which biologists still design by hand, one            in our benchmark PhageHostLearn reaches average preci-
+     hypothesis at a time. We ask whether a large                    sion (AP) 0.99 on its own panel and 0.22 off-the-shelf on
+     language model (LLM) in a propose–execute–                      KlebPhaCol (Rothschild-Rodriguez et al., 2025), an inde-
+     score loop over a catalogue of named genomic                    pendently assembled collection whose phages share 0%
+     annotation blocks can discover those feature sets               median amino-acid identity with it. (C4) Opacity blocks
+     automatically, each proposal an interpretable bi-               scientific use: pooled embeddings cannot say which deter-
+     ological hypothesis computed from assembled                     minant drove a call, so failures are retrained away rather
+     genomes and scored by a frozen evaluator the                    than traced.
+     LLM never controls. We will evaluate the dis-
+     covered sets on strain-level Klebsiella and Es-                 Limitations of existing approaches. Current tools search
+     cherichia host-range matrices under cold-start                  over classifiers, never over features (Fig. 1): DeepPBI-KG
+     splits, against hand-curated expert sets, classical             feeds a neural network non-mechanistic composition de-
+     automated selection and protein-language-model                  scriptors, PhageHostLearn pools ESM-2 embeddings of
+     embeddings. We expect the loop to match or beat                 RBPs and K-locus proteins into a black-box extractor, and
+     the expert sets on an independently assembled                   Gaborieau et al. (2024) fit per-phage models over host ad-
+     collection at a fraction of their dimension and at              sorption factors. In all three the vocabulary was fixed by a
+     no extra wet-lab cost, and to return a ranked list              scientist reading the adsorption literature before any model
+     of candidate infection determinants that a wet lab              was fit. Classical automated feature engineering searches
+     can test.                                                       that space only syntactically: it has no notion that an RBP
+                                                                     family assigned by clustering at 80% identity will be empty
+                                                                     on a panel of unseen families, and it returns column indices,
+                                                                     not hypotheses.
+1. Introduction
+                                                                     Approach and contributions. We build an LLM-agent
+Problem. Phage therapy needs one answer before a patient
+                                                                     feature-discovery loop in the lineage of LLM-based fea-
+is treated: given a clinical isolate’s genome and a library of
+                                                                     ture engineering — CAAFE (Hollmann et al., 2023), OC-
+phages, which phage lyses this strain. Two K. pneumoniae
+                                                                     Tree (Nam et al., 2024), LLM-FE (Abhyankar et al., 2025)
+isolates of one sequence type can differ in capsule locus
+                                                                     — and of LLMs as black-box optimisers (Yang et al., 2024;
+and so in host range, so the decision is strain-level: binary
+                                                                     Shojaee et al., 2025). A catalogue of named annotation
+link prediction over (strain, phage) pairs learned from spot
+                                                                     blocks, each with a one-line description of what the tool
+assays at a few percent positives.
+                                                                     reports, is the interface: the LLM picks blocks and writes a
+Challenges. (C1) Labels are bench experiments: the Phage-            rationale for each, a frozen evaluator scores the fitted model
+HostLearn Klebsiella panel needed 10,006 spot tests for              on held-out entities, and a critic turns the scalar into an error
+333 interactions, 3.33% positive (Boeckaerts et al., 2024).          report. We contribute (i) biological feature discovery formu-
+                                                                     lated as LLM-driven search over an annotation catalogue,
+  Project category: Life Sciences. 1 College of Engineering          with an operationalisation step — every feature must be
+and Computer Science, VinUniversity, Hanoi, Vietnam. Corre-
+spondence to: Nguyen Cong Nam <23nam.nc@vinuni.edu.vn>,              a computable sequence statistic — that tabular LLM fea-
+Nguyen Ngoc Han <22han.nn@vinuni.edu.vn>.                            ture engineering does not need; (ii) a cold-start protocol
+                                                                     with entity-clustered splits and imbalance-aware metrics;
+Preprint. November 15, 2026.
+
+                                                                 1
+           Can an LLM Discover the Features? Automated Feature Discovery for Phage–Host Interaction Prediction
+
+
+
+
+Figure 1. The two strain-level pipelines we compare against. Left: DeepPBI-KG (Wei et al., 2024) ranks key genes with a random
+forest and feeds DNA and protein descriptors to a neural network, so the classifier sees non-mechanistic composition statistics. Right:
+PhageHostLearn (Boeckaerts et al., 2024) pools ESM-2 embeddings of RBPs and K-locus proteins before XGBoost, a black-box feature
+extractor. Neither has a stage that searches over the features themselves.
+
+
+(iii) a contamination protocol separating discovery from              off.
+recall of memorised literature; and (iv) an open harness
+with a planted-mechanism simulator in which recovery is               2. Related Work
+measurable.
+                                                                      Strain-level phage–host prediction. Shang et al. (2025)
+Why an LLM, why at the feature stage, and why it is
+                                                                      benchmark 27 phage–host tools and find most operate at
+efficient. The search space is one of named biological ob-
+                                                                      species or genus level, degrading sharply at strain resolution.
+jects — wzi allele, tail-spike depolymerase domain, type-I
+                                                                      The strain-level references are PhageHostLearn (Boeckaerts
+restriction system — whose only compact description is
+                                                                      et al., 2024) and Gaborieau et al. (2024), who show across
+natural language and whose prior plausibility lives in a lit-
+                                                                      the Escherichia genus that host adsorption factors dominate
+erature an LLM has read and a wrapper method has not;
+                                                                      while defence systems are marginal; DeepPBI-KG selects
+LLM-FE reports that it is descriptions, not numbers, that
+                                                                      key genes by random-forest importance (Wei et al., 2024)
+the model exploits. The stage is the feature stage because a
+                                                                      and PBIP stacks protein-language-model embeddings with
+genome cannot be scored by an LLM as a tabular row can,
+                                                                      CNN–BiGRU–attention (Ma et al., 2025) — new archi-
+so the LLM is useless as a classifier here, whereas choos-
+                                                                      tectures over an inherited vocabulary. Our benchmarking
+ing which annotation blocks to compute is a short, discrete,
+                                                                      found none of them transfers to an independently assembled
+verifiable decision — the regime where OPRO-style opti-
+                                                                      collection.
+misers work (Yang et al., 2024) and where LLM hypothesis
+generation has recovered a real phage-biology mechanism               Automated and LLM-driven feature engineering. Wrap-
+under experimental check (Penadés et al., 2025). The LLM             per selection and automated feature synthesis search a syn-
+proposes and a frozen estimator decides; it never sees a test         tactic space of transformations. CAAFE (Hollmann et al.,
+tier nor touches weights, so a hallucinated rationale costs           2023) replaced it with an LLM conditioned on a dataset
+one evaluator call and cannot reach the reported score. Effi-         description that emits feature code for tabular data; OC-
+ciency is a comparison of alternatives: improving a predictor         Tree (Nam et al., 2024) adds decision-tree feedback to the
+today means more spot assays (weeks of bench work per                 prompt; LLM-FE (Abhyankar et al., 2025) casts feature
+hundred labels) or a biologist positing a new feature family          engineering as program search with an island archive and
+(months), whereas a loop iteration is one LLM call and one            Boltzmann k-shot sampling, after LLM-SR (Shojaee et al.,
+model fit — seconds, and cents — spending labels already              2025); and OPRO (Yang et al., 2024) gave us the pattern
+collected better. In our simulator 19 calls moved held-out            for optimisation state, a scored trajectory in the prompt. We
+AP from 0.082 to 0.792 using 30 columns instead of 371                depart from these in that a proposal cannot be evaluated
+(Table 2).                                                            by the LLM — it must compile into an annotation pipeline
+                                                                      run over genomes — and in that our held-out split is an
+Novelty and impact. To our knowledge no LLM feature-
+                                                                      independently assembled collection.
+discovery loop has been applied to biological sequence data
+or evaluated under cold-start splits; CAAFE and its succes-           Evaluation under cold start. The four-setting taxonomy
+sors operate on tabular data. If the loop works, the laboratory       of drug–target prediction (both entities seen; unseen phage;
+gets a short ranked list of candidate determinants with ratio-        unseen host; both unseen) and the finding that random splits
+nales in hours rather than publication cycles; if it fails, the       inflate performance by an order of magnitude (Pahikkala
+contamination arms localise where LLM priors stop paying              et al., 2015) transfer directly to host-range matrices, where
+
+
+                                                                  2
+           Can an LLM Discover the Features? Automated Feature Discovery for Phage–Host Interaction Prediction
+
+phages within a cluster are near-identical; Malajczuk et al.            Table 1. Planned datasets; positives are confirmed lytic interactions.
+                                                                        †
+                                                                          PhageHostLearn ∪ KlebPhaCol (NIAMRRE benchmark).
+(2026) show the same for phage–host models. We adopt it
+with entity-clustered splits, and report AUPR alongside AU-             Collection                               Phages / Hosts             Pairs Positives (%)
+ROC: at a 3% positive rate an AUROC of 0.85 is compatible
+                                                                        PhageHostLearn                            105 / 200        10,006    333 (3.3)
+with a useless top-5 list.
+                                                                        Klebsiella merged†                               —         13,594    962 (7.1)
+                                                                        Escherichia (Gaborieau et al., 2024)             —         38,435 7,976 (20.8)
+3. Method                                                               Simulator A / B                      90/180, 70/120 16,200 / 8,400    (5.5–7.7)
+
+3.1. Problem Statement
+Let B be bacterial strains and P phages, each an assem-                 Table 2. Preliminary results, planted-mechanism simulator, 19
+                                                                        evaluator calls per search arm. T3 is average precision on the
+bled genome, with labelled pairs D = {(bi , pi , yi )}ni=1 ,            independent collection (mean ± s.d., four worlds); Leak is the
+yi ∈ {0, 1} from a spot assay, and let C = {c1 , . . . , cK } be        share of selected blocks that are lineage shortcuts.
+an annotation catalogue whose elements are named, doc-
+umented procedures ck : (b, p) 7→ Rdk run by annotation                 Arm                          Cols          T3 AUPR Leak hit@5
+tools over the genomes (host-, phage- or pair-level).
+                                               L          A fea-        Expert (K-locus + RBP)         80 0.082 ± 0.011         0.50     0.29
+ture set is a subset S ⊆  C with  ϕ S (b, p) =     c∈S    c(b, p)       Expert (adsorption set)        88 0.066 ± 0.008         0.20     0.29
+                                                                                                      371 0.780 ± 0.028
+                 P
+and dim(S) = c∈S dc . Given a frozen learner A (fixed                   Full catalogue                                          0.25     0.98
+estimator, hyperparameters, seed), the evaluator returns                Random search                 130 0.405 ± 0.082         0.25     0.92
+                                                                        Greedy forward                 14 0.558 ± 0.040         0.00     0.98
+R(S) = AUPR(A(ϕS , Dtr ), Dval ) and the task is                        LLM, one shot (no critic)      54 0.487 ± 0.026         0.00     0.98
+                                                                        LLM loop (ours)                30 0.792 ± 0.040         0.00     0.98
+S ⋆ = arg max R(S) s.t. dim(S) ≤ D, T evaluator calls,
+           S⊆C
+                                                             (1)
+with the test tier — an independently assembled collection,
+or unseen host lineages and phage clusters — scored once,               as training panel, KlebPhaCol (Rothschild-Rodriguez et al.,
+on S ⋆ . The search procedure, not the classifier, is under test:       2025) as independently assembled transfer target, and the
+A is identical for every S and method.                                  Escherichia collection of Gaborieau et al. (2024) for the
+                                                                        genus change.
+3.2. Approach                                                           Metrics. AUPR is primary at 3–8% positive rates, with
+                                                                        MCC at a threshold fixed on validation; hit@5, the share
+Catalogue. Each block carries a name, a one-line descrip-
+                                                                        of strains with a true infector in their top-5 phages, is what
+tion as the tool reports it (K/O-locus alleles; LPS core and
+                                                                        a clinician acts on; we also report the generalisation gap,
+OMP variants; defence and counter-defence systems; RBP
+                                                                        dim(S) and, on the simulator, mechanism precision/recall
+and tail-fibre families; depolymerase domains; k-mer, GC
+                                                                        and leak rate.
+and length fallbacks) and its encoding. Proposer. The LLM
+receives the task, the catalogue and the k best-scoring pro-            Baselines. (i) Hand-curated expert sets — K-locus + RBP
+posals with their scores (an OPRO-style trajectory, k-shot              as in PhageHostLearn, and the Gaborieau et al. (2024) ad-
+sampled from an island archive), and emits St with a ratio-             sorption factors — retrained in our harness; (ii) whole-
+nale per block. Evaluator. Frozen, as above. Critic. Turns              proteome mean-pooled ESM-2; (iii) the full catalogue, the
+the scalar into an actionable report: permutation importance            upper bound on what selection buys; (iv) classical auto-
+by group and where positives are lost.                                  mated selection at matched budget (random subsets, greedy
+                                                                        forward selection, L1/RFE to the discovered dimension); (v)
+This meets the challenges directly. C2 is the target: the loop
+                                                                        ablations: one-shot proposals without critic feedback, and
+searches feature space itself, at machine speed, and every
+                                                                        an anonymised catalogue with opaque identifiers, bounding
+candidate stays a named hypothesis rather than a latent
+                                                                        how much of the gain is prior knowledge rather than search.
+dimension — which answers C4 too, since permutation
+importance attributes the score to named blocks. C3 is                  Implementation details. The evaluator is a gradient-
+handled by what is scored (lineage-held-out selection; the              boosted classifier (HistGradientBoosting, 200 itera-
+independent collection opened once, at the end) and C1 by               tions, learning rate 0.08, 31 leaves, balanced class weights,
+economics: the loop consumes evaluator calls, not assays.               fixed seed), identical across arms, so gains are attributable
+                                                                        to features, not capacity. The budget is 19 evaluator calls
+4. Experiments                                                          per arm in the preliminary study, ∼50 on real data. Anno-
+                                                                        tation uses Kaptive, PHANOTATE, PhageRBPdetect and
+Datasets. Table 1 summarises the planned corpora: the                   DefenseFinder; splits are enforced by entity clustering (host
+PhageHostLearn Klebsiella matrix (Boeckaerts et al., 2024)              lineage; MMseqs2 phage clusters). Code, protocol and
+
+                                                                    3
+               Can an LLM Discover the Features? Automated Feature Discovery for Phage–Host Interaction Prediction
+
+results are public.1                                                                                  gene transfer crucial to bacterial evolution. Cell, 188(23):6654–6665, 2025. doi:
+                                                                                                      10.1016/j.cell.2025.08.018.
+Preliminary results. Real-data loaders are not yet writ-                                           Rothschild-Rodriguez, D., Lambon, K. S., Kushwaha, S. K., et al. KlebPhaCol: a
+                                                                                                      community-driven resource for Klebsiella research identified a novel phage family.
+ten; to test the search procedure first, we built a simulator                                         Nucleic Acids Research, 53(21):gkaf1122, 2025. doi: 10.1093/nar/gkaf1122.
+with a planted adsorption mechanism, two independently                                             Shang, J., Peng, C., Guan, J., et al. From genomic signals to prediction tools: a critical
+                                                                                                      feature analysis and rigorous benchmark for phage–host prediction. Briefings in
+assembled collections with disjoint RBP-family pools, and a                                           Bioinformatics, 26(6):bbaf626, 2025. doi: 10.1093/bib/bbaf626.
+20-block, 371-column catalogue of six causal, five lineage-                                        Shojaee, P., Meidani, K., Gupta, S., et al. LLM-SR: Scientific equation discovery
+                                                                                                      via programming with large language models. In International Conference on
+leaky and nine nuisance blocks. Design and hypotheses                                                 Learning Representations (ICLR), 2025.
+were frozen before any arm ran, and a pre-registered check                                         Wei, T., Lu, C., Du, H., et al. DeepPBI-KG: a deep learning method for the prediction
+                                                                                                      of phage-bacteria interactions based on key genes. Briefings in Bioinformatics, 25
+passed (the expert set scores 0.482 in-collection, 0.071 on                                           (6):bbae484, 2024. doi: 10.1093/bib/bbae484.
+the second, reproducing C3). In Table 2 the loop beats the                                         Yang, C., Wang, X., Lu, Y., et al. Large language models as optimizers. In Interna-
+                                                                                                      tional Conference on Learning Representations (ICLR), 2024.
+expert sets and both automated searches at equal budget,
+selects no leaky block, and matches the full catalogue with
+30 of 371 columns; one-shot reaches 0.487, so critic feed-
+back, not the prior alone, does the work. Caveats on record:
+proposals were replayed from a logged transcript, so there
+is no variance over LLM runs, and a simulator is not evi-
+dence about Klebsiella — only that the procedure recovers
+a planted mechanism and rejects a planted shortcut.
+
+5. Acknowledgement
+Mentor: [mentor name — to be confirmed]; the NI-
+AMRRE benchmark in C3 is their group’s. Nguyen Cong
+Nam: problem formulation, search harness and evaluator,
+simulator and preliminary experiment, Method and Experi-
+ments. Nguyen Ngoc Han: literature and baseline survey,
+annotation catalogue, split and metric protocol, Introduction
+and Related Work. Both authors designed the experiments
+and share the real-data implementation. [Placeholder — to
+be replaced with the agreed split.]
+
+References
+Abhyankar, N., Shojaee, P., and Reddy, C. K. LLM-FE: Automated feature engi-
+   neering for tabular data with LLMs as evolutionary optimizers. arXiv preprint
+   arXiv:2503.14434, 2025.
+Boeckaerts, D., Stock, M., Ferriol-González, C., Oteo-Iglesias, J., Sanjuán, R.,
+   Domingo-Calap, P., De Baets, B., and Briers, Y. Prediction of Klebsiella phage-
+   host specificity at the strain level. Nature Communications, 15(1):4355, 2024. doi:
+   10.1038/s41467-024-48675-6.
+Gaborieau, B., Vaysset, H., Tesson, F., et al. Prediction of strain level phage–host
+   interactions across the Escherichia genus using only genomic information. Nature
+   Microbiology, 9(11):2847–2861, 2024. doi: 10.1038/s41564-024-01832-5.
+Hollmann, N., Müller, S., and Hutter, F. Large language models for automated data
+   science: Introducing CAAFE for context-aware automated feature engineering.
+   In Advances in Neural Information Processing Systems (NeurIPS), 2023.
+Ma, L., Gao, P., Liu, G., et al. PBIP: a deep learning framework for predicting
+   phage–bacterium interactions at the strain level. Briefings in Bioinformatics, 26
+   (6):bbaf656, 2025. doi: 10.1093/bib/bbaf656.
+Malajczuk, C. J., Vaitekenas, A., Iszatt, J. J., et al. Towards accurate artificial intelli-
+   gence models for strain-level phage–host prediction. Briefings in Bioinformatics,
+   27(1):bbag085, 2026. doi: 10.1093/bib/bbag085.
+Nam, J., Kim, K., Oh, S., et al. Optimized feature generation for tabular data via
+   LLMs with decision tree reasoning. In Advances in Neural Information Processing
+   Systems (NeurIPS), 2024.
+Pahikkala, T., Airola, A., Pietilä, S., Shakyawar, S., Szwajda, A., Tang, J., and
+   Aittokallio, T. Toward more realistic drug–target interaction predictions. Briefings
+   in Bioinformatics, 16(2):325–337, 2015. doi: 10.1093/bib/bbu010.
+Penadés, J. R., Gottweis, J., He, L., Patkowski, J. B., Daryin, A., Weng, W.-H., Tu, T.,
+   Palepu, A., Myaskovsky, A., Pawlosky, A., Natarajan, V., Karthikesalingam, A.,
+   and Costa, T. R. D. AI mirrors experimental science to uncover a mechanism of
+
+    1
+        https://github.com/hawey2/Phage
+
+                                                                                               4
+
