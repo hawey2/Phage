@@ -1,0 +1,381 @@
+% Final Proposal (Deliverable 3)
+% Can an LLM Discover the Features? Automated Feature Discovery for
+% Phage-Host Interaction Prediction
+\documentclass[10pt]{article}
+
+\usepackage[letterpaper,top=0.7in,bottom=0.7in,left=0.75in,right=0.75in]{geometry}
+\usepackage{times}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage[font=small,labelfont=bf,skip=2pt]{caption}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage{titlesec}
+\usepackage[hidelinks]{hyperref}
+\usepackage{enumitem}
+\usepackage[fontsize=9.5pt]{fontsize}
+
+\setlength{\columnsep}{0.25in}
+\setlength{\textfloatsep}{3pt plus 2pt minus 2pt}
+\setlength{\floatsep}{3pt plus 2pt minus 2pt}
+\setlength{\intextsep}{4pt plus 2pt minus 2pt}
+\setlength{\abovedisplayskip}{3pt}
+\setlength{\belowdisplayskip}{3pt}
+\setlength{\abovedisplayshortskip}{2pt}
+\setlength{\belowdisplayshortskip}{2pt}
+\titlespacing*{\section}{0pt}{4pt plus 1pt minus 1pt}{1.5pt}
+\titleformat{\section}{\normalfont\large\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\normalfont\normalsize\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\subsection}{0pt}{3pt plus 1pt minus 1pt}{1pt}
+\renewenvironment{abstract}{\small\noindent\textbf{Abstract.}\ }{\par\vspace{2pt}}
+\pagestyle{plain}
+\newcommand{\eg}{e.g.\ }
+
+\begin{document}
+
+\twocolumn[{%
+\centering
+\rule{\textwidth}{0.8pt}\par
+\vspace{5pt}
+{\LARGE\bfseries Can an LLM Discover the Features? Automated Feature Discovery\par}
+\vspace{3pt}
+{\LARGE\bfseries for Phage--Host Interaction Prediction\par}
+\vspace{5pt}
+\rule{\textwidth}{0.8pt}\par
+\vspace{7pt}
+{\normalsize\bfseries Nguyen Cong Nam\quad Nguyen Ngoc Han\par}
+\vspace{2pt}
+{\normalsize\textbf{Project category:} Life Sciences\par}
+\vspace{1pt}
+{\small VinUniversity, College of Engineering and Computer Science.
+Correspondence: \texttt{23nam.nc@vinuni.edu.vn}, \texttt{22han.nn@vinuni.edu.vn}.\par}
+\vspace{10pt}
+}]
+
+\begin{abstract}
+Predicting which bacteriophage lyses which bacterial strain is a sparse
+link-prediction problem whose hard part is not the classifier but the feature
+set, which biologists still design by hand, one hypothesis at a time.
+We ask whether a large language model (LLM) in a propose--execute--score loop
+over a catalogue of named genomic annotation blocks can discover those feature
+sets automatically, each proposal an interpretable biological hypothesis
+computed from assembled genomes and scored by a frozen evaluator the LLM never
+controls. We will evaluate the discovered sets on strain-level \emph{Klebsiella} and
+\emph{Escherichia} host-range matrices under cold-start splits in which no test
+phage or host lineage is seen in training, against hand-curated expert sets,
+classical automated selection and protein-language-model embeddings. We expect
+the loop to match or beat the expert sets on an independently assembled
+collection at a fraction of their dimension and at no extra wet-lab cost, and
+to return a ranked list of candidate infection determinants that is itself a
+testable laboratory output.
+\end{abstract}
+
+\section{Introduction}
+
+\textbf{Problem.} Phage therapy needs one answer before a patient is treated:
+given a clinical isolate's assembled genome and a library of phages, which
+phage lyses \emph{this} strain. The decision is strain-level --- two
+\emph{Klebsiella pneumoniae} isolates of one sequence type can differ in capsule
+locus and so in host range --- and is binary link prediction over (strain,
+phage) pairs learned from spot assays at a few percent positives.
+
+\textbf{Challenges.} \emph{(C1) Labels are bench experiments}: the
+PhageHostLearn \emph{Klebsiella} panel needed 10{,}006 spot tests for 333
+interactions, 3.33\% positive~\citep{boeckaerts2024}. \emph{(C2) The feature
+set, not the model, is the bottleneck}: successive predictors changed
+architecture --- random forests, deep networks, protein language models ---
+while reusing the same few human-curated feature families (capsular locus,
+receptor-binding proteins, anti-phage defence), and adding a family is a manual
+research act, so feature space is explored at the speed of publication.
+\emph{(C3) Generalisation collapses off-collection}: in our benchmark
+PhageHostLearn reaches average precision (AP) 0.99 on its own panel and 0.22
+off-the-shelf on the independently assembled KlebPhaCol
+collection~\citep{klebphacol2025}, whose phages share 0\% median amino-acid
+identity with it (Fig.~\ref{fig:collapse}), because lineage-encoding features
+predict in-collection and transfer nothing. \emph{(C4) Opacity blocks
+scientific use}: mean-pooled ESM-2 embeddings cannot say which determinant
+drove a call, so failures are retrained away rather than traced.
+
+\textbf{Limitations of existing approaches.} Current tools search over
+classifiers, never over features (Fig.~\ref{fig:framework}a): DeepPBI-KG ranks
+key genes by random forest and feeds descriptors to a neural
+network~\citep{wei2024}, PhageHostLearn embeds Kaptive-called K-locus proteins
+and detected RBPs with ESM-2 and concatenates column
+means~\citep{boeckaerts2024}, and \citet{gaborieau2024} fit per-phage models
+over host adsorption factors --- in all three the vocabulary was fixed by a
+scientist reading the adsorption literature before any model was fit. Classical
+automated feature engineering searches that space only \emph{syntactically}: it
+has no notion that an RBP family assigned by clustering at 80\% identity will be
+empty on a panel of unseen families, and it returns column indices, not
+hypotheses.
+
+\textbf{Approach and contributions.} We build an LLM-agent feature-discovery
+loop (Fig.~\ref{fig:framework}b) in the lineage of LLM-based feature
+engineering --- CAAFE~\citep{hollmann2023}, OCTree~\citep{nam2024octree},
+LLM-FE~\citep{abhyankar2025llmfe} --- and of LLMs as black-box
+optimisers~\citep{yang2024opro,shojaee2025llmsr}. A catalogue of named
+annotation blocks, each with a one-line description of what the tool reports,
+is the interface: the LLM picks the blocks and writes a mechanistic rationale
+for each, a frozen evaluator scores the fitted model on held-out entities, a
+critic turns the scalar into an error report, and the loop repeats. We
+contribute (i) a formulation of biological feature discovery as LLM-driven
+search over an annotation catalogue, with an \emph{operationalisation} step ---
+every feature must be a computable sequence statistic --- that tabular LLM
+feature engineering does not need; (ii) a cold-start protocol with
+entity-clustered splits and imbalance-aware metrics; (iii) a contamination
+protocol separating discovery from recall of memorised literature; and (iv) an
+open harness with a planted-mechanism simulator in which recovery is
+measurable.
+
+\textbf{Why an LLM, why at the feature stage, and why it is efficient.} The
+search space here is one of \emph{named biological objects} --- \texttt{wzi}
+allele, tail-spike depolymerase domain, type-I restriction system --- whose only
+compact description is natural language and whose prior plausibility lives in a
+literature an LLM has read and a wrapper method has not; LLM-FE reports that it
+is descriptions, not numbers, that the model exploits. The \emph{stage} is the
+feature stage because a genome cannot be scored by an LLM as a tabular row can
+--- the LLM is useless as a classifier here --- whereas choosing which
+annotation blocks to compute is a short, discrete, verifiable decision, the
+regime where OPRO-style optimisers work~\citep{yang2024opro} and where LLM
+hypothesis generation has already recovered a real phage-biology mechanism
+under experimental check~\citep{penades2025}. The LLM proposes; a frozen
+estimator with fixed splits and seed decides; it never sees a test tier nor
+touches weights, so a hallucinated rationale costs one evaluator call and
+cannot enter the reported score. Efficiency is a comparison of alternatives:
+improving a predictor today means more spot assays (weeks of bench work per
+hundred labels) or a biologist positing a new feature family (months per
+hypothesis), whereas a loop iteration is one LLM call and one model fit ---
+seconds, and cents --- spending \emph{labels already collected} better rather
+than demanding new ones. In our simulator 19 calls moved held-out AP from 0.082
+to 0.792 using 30 columns instead of 371, with no new
+labels (Table~\ref{tab:prelim}).
+
+\textbf{Novelty and impact.} To our knowledge no LLM feature-discovery loop has
+been applied to biological sequence data or evaluated under cold-start splits;
+CAAFE and its successors operate on tabular data with semantic column names. If
+the loop works, the laboratory gets not only a better ranker but a short ranked
+list of candidate determinants with rationales --- hypotheses a wet lab can
+test --- in hours rather than publication cycles; if it fails, the
+contamination arms localise where LLM priors stop paying off.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.715\textwidth]{figures/framework_ab.png}
+\caption{\textbf{(a)} How strain-level predictors are built today: the feature
+set is fixed by hand before any model is fit (after \citealp{wei2024} and
+\citealp{boeckaerts2024}; from our NIAMRRE poster). \textbf{(b)} The proposed
+loop: the LLM reads the catalogue and a scored trajectory and proposes a named
+feature set with a rationale per object; a frozen evaluator returns the score
+and a critic report, and the held-out collection is opened once, at the end.}
+\label{fig:framework}
+\end{figure*}
+
+\section{Related Work}
+
+\textbf{Strain-level phage--host prediction.} \citet{shang2025} benchmark 27
+phage--host tools and find most operate at species or genus level, degrading
+sharply at strain resolution. The strain-level references are PhageHostLearn,
+pairing Kaptive K-locus proteins with detected receptor-binding proteins
+through ESM-2 embeddings and XGBoost~\citep{boeckaerts2024}, and
+\citet{gaborieau2024}, who show across the \emph{Escherichia} genus that host
+adsorption factors dominate while defence systems are marginal. DeepPBI-KG
+selects key genes by random-forest importance~\citep{wei2024} and PBIP stacks
+protein-language-model embeddings with CNN--BiGRU--attention on clinical
+isolates~\citep{ma2025pbip} --- again new architectures over an inherited
+vocabulary. Our benchmarking found none of them transfers to an independently
+assembled collection, and that the limit is the feature vocabulary.
+
+\textbf{Automated and LLM-driven feature engineering.} Wrapper selection and
+automated feature synthesis search a syntactic space of transformations.
+CAAFE~\citep{hollmann2023} replaced that space with an LLM conditioned on a
+dataset description that emits feature code for tabular data;
+OCTree~\citep{nam2024octree} adds decision-tree feedback to the prompt;
+LLM-FE~\citep{abhyankar2025llmfe} casts feature engineering as program search
+with an island archive and Boltzmann $k$-shot sampling, inheriting the
+structure of LLM-SR~\citep{shojaee2025llmsr}, where an LLM proposes an
+equation's form and an optimiser fits its parameters. OPRO~\citep{yang2024opro}
+gave us the pattern for optimisation state: the scored trajectory lives in the
+prompt. We depart from all of these in that a proposal cannot be evaluated by
+the LLM --- it must compile into an annotation pipeline run over genomes ---
+and in that our held-out split is an independently assembled collection.
+
+\textbf{Evaluation under cold start.} The four-setting taxonomy of
+drug--target prediction (both entities seen; unseen phage; unseen host; both
+unseen) and the finding that random splits inflate performance by an order of
+magnitude~\citep{pahikkala2015} transfer directly to host-range matrices, where
+phages within a cluster are near-identical; \citet{malajczuk2026} show the same
+for phage--host models. We adopt it with splits enforced by entity clustering,
+and report AUPR alongside AUROC because at a 3\% positive rate an AUROC of 0.85
+is compatible with a useless top-5 list.
+
+\section{Method}
+
+\subsection{Problem Statement}
+Let $\mathcal{B}$ be bacterial strains and $\mathcal{P}$ phages, each an
+assembled genome, with labelled pairs
+$\mathcal{D}=\{(b_i,p_i,y_i)\}_{i=1}^{n}$, $y_i\in\{0,1\}$ from a spot assay,
+and let $\mathcal{C}=\{c_1,\dots,c_K\}$ be an \emph{annotation catalogue} in
+which each $c_k$ is a named, documented procedure
+$c_k:(b,p)\mapsto\mathbb{R}^{d_k}$ computed by annotation tools over the genomes
+(host-side, phage-side or pair-level). A feature set is a subset
+$S\subseteq\mathcal{C}$ with $\phi_S(b,p)=\bigoplus_{c\in S}c(b,p)$ and
+$\dim(S)=\sum_{c\in S}d_c$. Given a frozen learner $\mathcal{A}$ (fixed
+estimator, hyperparameters, seed), the evaluator returns
+$R(S)=\mathrm{AUPR}(\mathcal{A}(\phi_S,\mathcal{D}_{\text{tr}}),
+\mathcal{D}_{\text{val}})$ and the task is
+\begin{equation}
+S^\star=\arg\max_{S\subseteq\mathcal{C}} R(S)
+\;\;\text{s.t.}\;\; \dim(S)\le D,\; T\ \text{evaluator calls},
+\end{equation}
+with the test tier --- an independently assembled collection, or unseen host
+lineages and phage clusters --- scored once, on $S^\star$ only. The search
+procedure, not the classifier, is under test: $\mathcal{A}$ is identical for
+every $S$ and every method.
+
+\subsection{Approach}
+\emph{Catalogue.} Each block carries a name, a one-line description as the tool
+reports it (K/O-locus alleles; LPS core and OMP variants; defence and
+counter-defence systems; RBP and tail-fibre families; depolymerase domains;
+$k$-mer, GC and length fallbacks) and its encoding. \emph{Proposer.} The LLM
+receives the task, the catalogue and the $k$ best-scoring proposals so far with
+their scores (an OPRO-style trajectory, $k$-shot sampled from an island
+archive), and emits $S_t$ with a rationale per block.
+\emph{Evaluator.} Frozen, as above. \emph{Critic.} Turns the scalar into an
+actionable report: permutation importance by group and where positives are
+lost (\eg ``missed 11 of 14 positives on KL64 strains'').
+
+This meets the challenges directly. C2 is the target: the loop searches feature
+space itself, at machine speed, and every candidate stays a named hypothesis
+rather than a latent dimension --- which also answers C4, since permutation
+importance attributes the score to named blocks. C3 is handled by what is
+scored (selection on lineage-held-out validation; the independent collection
+opened once, at the end) and C1 by economics: the loop consumes evaluator
+calls, not assays.
+
+\section{Experiments}
+
+\textbf{Datasets.} Table~\ref{tab:data} summarises the planned corpora: the
+PhageHostLearn \emph{Klebsiella} host-range matrix~\citep{boeckaerts2024} as
+training panel, KlebPhaCol~\citep{klebphacol2025} as independently assembled
+transfer target, and the \emph{Escherichia} collection
+of~\citet{gaborieau2024} to test whether a set discovered on \emph{Klebsiella}
+survives a genus change.
+
+\begin{table}[t]
+\centering\small
+\caption{Planned datasets. Positives are confirmed lytic interactions.}
+\label{tab:data}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Collection & Phages\,/\,Hosts & Pairs & Positives (\%) \\
+\midrule
+PhageHostLearn & 105 / 200 & 10{,}006 & 333 \ (3.3) \\
+\emph{Klebsiella} merged$^{\dagger}$ & --- & 13{,}594 & 962 \ (7.1) \\
+\emph{Escherichia}~\citep{gaborieau2024} & --- & 38{,}435 & 7{,}976 \ (20.8) \\
+Simulator A / B & 90/180, 70/120 & 16{,}200 / 8{,}400 & (5.5--7.7) \\
+\bottomrule
+\end{tabular}
+\\[1pt]
+{\footnotesize $^{\dagger}$PhageHostLearn $\cup$ KlebPhaCol (NIAMRRE benchmark).}
+\end{table}
+
+\textbf{Metrics.} AUPR is primary at 3--8\% positive rates, with MCC at a
+threshold fixed on validation and carried unchanged to test; hit@5, the
+fraction of strains with a true infector in their top-5 phages, is what a
+clinician acts on; we also report the generalisation gap
+$R_{\text{val-in}}-R_{\text{test}}$, $\dim(S)$, and --- on the simulator ---
+mechanism precision/recall and \emph{leak rate}, the fraction of selected
+blocks that are lineage shortcuts.
+
+\textbf{Baselines.} (i) Hand-curated expert sets --- K-locus $+$ RBP as in
+PhageHostLearn, and the \citet{gaborieau2024} adsorption factors --- retrained
+in our harness; (ii) whole-proteome mean-pooled ESM-2, the black-box arm;
+(iii) the full catalogue, the honest upper bound on what selection buys;
+(iv) classical automated selection at matched budget (random subsets, greedy
+forward selection, L1/RFE compression to the discovered dimension);
+(v) ablations: one-shot proposals without critic feedback, and an anonymised
+catalogue with opaque identifiers, bounding how much of the gain is prior
+knowledge rather than search.
+
+\textbf{Implementation details.} The evaluator is a gradient-boosted classifier
+(\texttt{HistGradientBoosting}, 200 iterations, learning rate 0.08, 31 leaves,
+balanced class weights, fixed seed), identical across arms and proposals;
+downstream models are deliberately simple so gains are attributable to
+features, not capacity. The budget is 19 evaluator calls per arm in the
+preliminary study, $\sim$50 on real data. Annotation uses Kaptive, PHANOTATE,
+PhageRBPdetect and DefenseFinder; splits are enforced by entity clustering
+(host lineage; MMseqs2 phage clusters). Code, protocol and results are
+public.\footnote{\url{https://github.com/hawey2/Phage}}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.38\columnwidth]{figures/transfer_collapse.png}
+\caption{The failure targeted (NIAMRRE benchmark): PhageHostLearn reaches AP
+0.99 on its own collection, 0.22 off-the-shelf on KlebPhaCol, and 0.99 again
+once retrained on it.}
+\label{fig:collapse}
+\end{figure}
+
+\begin{table}[t]
+\centering\small
+\caption{Preliminary results, planted-mechanism simulator, 19 evaluator calls
+per search arm. T3 is average precision on the independent collection (mean
+$\pm$ s.d.\ over four worlds); Leak is the fraction of selected blocks that are
+lineage shortcuts.}
+\label{tab:prelim}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Arm & Cols & T3 AUPR & Leak & hit@5 \\
+\midrule
+Expert (K-locus $+$ RBP) & 80 & $0.082\pm0.011$ & 0.50 & 0.29 \\
+Expert (adsorption set) & 88 & $0.066\pm0.008$ & 0.20 & 0.29 \\
+Full catalogue & 371 & $0.780\pm0.028$ & 0.25 & 0.98 \\
+Random search & 130 & $0.405\pm0.082$ & 0.25 & 0.92 \\
+Greedy forward & 14 & $0.558\pm0.040$ & 0.00 & 0.98 \\
+LLM, one shot (no critic) & 54 & $0.487\pm0.026$ & 0.00 & 0.98 \\
+\textbf{LLM loop (ours)} & \textbf{30} & $\mathbf{0.792\pm0.040}$ & \textbf{0.00} & \textbf{0.98} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Preliminary results.} Real-data loaders are not yet written; to test the
+\emph{search procedure} before trusting it on genomes we built a simulator with
+a planted adsorption mechanism (capsule--depolymerase match, O-antigen route,
+defence/counter-defence), two independently assembled collections with disjoint
+RBP-family pools, and a 20-block, 371-column catalogue of six causal, five
+lineage-leaky and nine nuisance blocks. Design, metrics and hypotheses were
+frozen before any arm ran, and a pre-registered validity check passed (the
+expert set scores 0.482 in-collection and 0.071 on the second, reproducing
+Fig.~\ref{fig:collapse}). In Table~\ref{tab:prelim} the loop beats the expert
+sets and both automated searches at equal budget, selects no leaky block, and
+matches the full catalogue with 30 of 371 columns; the one-shot ablation
+reaches 0.487, so critic feedback, not the LLM's prior alone, does the work.
+Two caveats are on record: proposals were replayed from a logged transcript, so
+there is no variance over LLM runs, and \emph{a simulator is not evidence about
+Klebsiella} --- only that the procedure recovers a planted mechanism and
+rejects a planted shortcut.
+
+\section{Acknowledgement}
+
+Mentor: \textbf{[mentor name --- to be confirmed]}; the NIAMRRE benchmark
+behind Fig.~\ref{fig:collapse} is their group's.
+\textbf{Nguyen Cong Nam}: problem formulation, search harness and frozen
+evaluator, simulator and preliminary experiment, Method and Experiments.
+\textbf{Nguyen Ngoc Han}: literature and baseline survey, annotation catalogue,
+cold-start split and metric protocol, Introduction and Related Work. Both
+authors designed the experiments and share the real-data implementation.
+\emph{[Placeholder --- to be replaced with the agreed split.]}
+
+{\scriptsize
+\setlength{\bibsep}{0pt plus 0.2ex}
+\bibliographystyle{abbrvnat}
+\bibliography{references}
+}
+
+\end{document}
