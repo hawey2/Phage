@@ -159,11 +159,16 @@ class AnthropicProposer:
     name = "llm_anthropic"
 
     def __init__(self, model: str = "claude-opus-4-5", temperature: float = 0.8,
-                 anonymised: bool = False) -> None:
+                 anonymised: bool = False, card_mode: str | None = None) -> None:
         self.model, self.temperature, self.anonymised = model, temperature, anonymised
+        # "full" | "blinded" | "anonymised"; None keeps the `anonymised` flag's
+        # meaning, so existing call sites are unaffected.  "blinded" is the
+        # middle ablation: block identities kept, provenance and mechanism
+        # hints removed (see catalogue.BLINDED_DESCRIPTIONS).
+        self.card_mode = card_mode
 
     def build_prompt(self, context: list[Record], n: int) -> str:
-        cards = catalogue_card(self.anonymised)
+        cards = catalogue_card(self.anonymised, mode=self.card_mode)
         lines = [
             "You are selecting features for a strain-level phage-host interaction model.",
             "Each pair is (bacterial strain genome, phage genome); the label is whether the",

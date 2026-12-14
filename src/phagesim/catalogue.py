@@ -390,23 +390,87 @@ CATALOGUE: dict[str, FeatureGroup] = {
 ALL_GROUPS: list[str] = list(CATALOGUE)
 
 
+# --------------------------------------------------------------------------
+# provenance-blinded descriptions
+# --------------------------------------------------------------------------
+#
+# The G5 literature-overlap audit found that three of the loop's most-cited
+# decisions restate a description rather than infer from it: the O-antigen
+# "secondary receptor" hint, the 80%-identity clustering threshold on
+# `phage.rbp_family`, and the words "in the training panel" on both affinity
+# blocks.  The leak-rate headline is therefore partly handed to the proposer,
+# since the two shortcut blocks announce their own provenance.
+#
+# `mode="blinded"` is the middle ablation between full descriptions and the
+# anonymised control.  Each block keeps its name, its biological identity and
+# its encoding, and loses (i) how it was computed, (ii) where its numbers come
+# from, and (iii) any statement of its role in infection.  A proposer under
+# this mode must supply the transferability judgement itself.
+#
+# Blocks absent from this table keep their description: it already names only
+# the object and its encoding.
+
+BLINDED_DESCRIPTIONS: dict[str, str] = {
+    "host.k_locus_type": "Capsular polysaccharide locus type of the host (KL1-KL40), one-hot.",
+    "host.o_antigen_type": "O-antigen serotype of the lipopolysaccharide, one-hot.",
+    "host.lineage_st": "Multilocus sequence type of the strain, one-hot.",
+    "host.defence_systems": "Presence/absence of ten anti-phage defence systems "
+    "(restriction-modification, CRISPR-Cas, abortive infection and others).",
+    "phage.depolymerase_k_specificity": "Capsule types this phage's depolymerase is predicted "
+    "to degrade, as a multi-hot vector over KL1-KL40.",
+    "phage.rbp_family": "Receptor-binding protein sequence family of this phage, one-hot.",
+    "phage.tail_fiber_class": "Structural class of the tail fiber (eight classes), one-hot.",
+    "pair.rbp_family_x_lineage_affinity": "Compatibility score between this phage's RBP family "
+    "and this host's sequence type, with the number of observations behind it.",
+    "pair.rbp_family_x_capsule_affinity": "Compatibility score between this phage's RBP family "
+    "and this host's capsule type, with the number of observations behind it.",
+}
+
+CARD_MODES = ("full", "blinded", "anonymised")
+
+
 def anonymise_name(name: str) -> str:
     scope = name.split(".")[0]
     return f"{scope}.g{ALL_GROUPS.index(name):02d}"
 
 
-def catalogue_card(anonymised: bool = False) -> list[dict[str, Any]]:
-    """What the proposer is shown.  No labels, no scores, no column values."""
+def blinded_description(name: str) -> str:
+    """The block's description with provenance and mechanism hints removed."""
+    return BLINDED_DESCRIPTIONS.get(name, CATALOGUE[name].description)
+
+
+def catalogue_card(
+    anonymised: bool = False, mode: str | None = None
+) -> list[dict[str, Any]]:
+    """What the proposer is shown.  No labels, no scores, no column values.
+
+    `mode` is one of `CARD_MODES`; `anonymised=True` is kept as the old spelling
+    of `mode="anonymised"`, so existing arms are unaffected.
+    """
+    if mode is None:
+        mode = "anonymised" if anonymised else "full"
+    if mode not in CARD_MODES:
+        raise ValueError(f"mode must be one of {CARD_MODES}, got {mode!r}")
+
     cards = []
     for name in ALL_GROUPS:
         g = CATALOGUE[name]
-        if anonymised:
+        if mode == "anonymised":
             cards.append(
                 {
                     "name": anonymise_name(name),
                     "scope": g.scope,
                     "dim": g.dim,
                     "description": f"Annotation block of {g.dim} column(s) at {g.scope} scope.",
+                }
+            )
+        elif mode == "blinded":
+            cards.append(
+                {
+                    "name": g.name,
+                    "scope": g.scope,
+                    "dim": g.dim,
+                    "description": blinded_description(name),
                 }
             )
         else:

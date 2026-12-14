@@ -12,10 +12,15 @@ the anchors can be checked directly.
 ## 1. Why this audit exists, and what it can and cannot settle
 
 The anonymised-catalogue arm (T3 AUPR 0.394 ± 0.071 against 0.792 ± 0.040 with
-real names, and 0.405 ± 0.082 for random search) proves that the *content* of
-the block names and descriptions is what the LLM contributes. It does not say
-where that content comes from. Two sources are indistinguishable from the score
-alone:
+real names, and 0.405 ± 0.082 for random search) is **a bound, not a
+measurement**: as `PROTOCOL.md` §2 and the code state, that arm is a
+scope-stratified heuristic, not a language model, because the session that
+authored the catalogue cannot be blinded to it. So what it establishes is that
+a proposer with no access to the biology does no better than random search —
+not that *this* model drops to that level when the names are hidden. Read
+correctly, it bounds the value of the catalogue's semantics at ≈0.40 AUPR but
+says nothing about where the model's use of those semantics comes from. Two
+sources are indistinguishable from the score alone:
 
 1. **Prior** — general phage-biology knowledge applied to a new problem.
 2. **Recall** — memory of the specific papers that defined this benchmark
@@ -176,6 +181,33 @@ is *which* established mechanism to encode as a pair term, which panel-specific
 block to refuse, and when to stop. That is a defensible contribution and it is
 the honest one to claim. It is not "the LLM discovered new phage biology", and
 the proposal should not imply that it is.
+
+### 3.1 A second finding: our own block descriptions leak part of the answer
+
+Coding the rationales side by side with `catalogue.py` shows that three of the
+loop's most-cited decisions are *restatements of the description we wrote*, not
+inferences from it:
+
+| Rationale | Description it restates |
+| --- | --- |
+| P2: "phages that lack capsule-degrading activity still adsorb through the O-antigen" | `host.o_antigen_type`: "A secondary adsorption receptor, used by phages that lack capsule-degrading activity." |
+| P3: "family identity is assigned by clustering at 80% identity, so its columns are empty on a panel of unseen families" | `phage.rbp_family`: "...assigned by clustering RBPs at 80% identity." |
+| P13: "the affinity block is an empirical lookup ... in this panel" | `pair.rbp_family_x_capsule_affinity`: "Observed lysis rate ... **in the training panel**, with the number of observations behind it." |
+
+The leak-rate result — the headline that no lineage-shortcut block was selected
+— is therefore partly handed to the model: the two shortcut blocks announce
+their own provenance. A reviewer will find this, so we should report it first.
+
+What it calls for is a third description mode between the two we have, since
+anonymising everything is too coarse an ablation. Keep each block's biological
+identity and its encoding; remove (i) how it was computed, including clustering
+thresholds, and (ii) where its numbers come from, including any reference to
+the training panel; and remove (iii) any statement of the block's role in
+infection, which is a hint about mechanism rather than an identification of the
+object. Under that mode the loop must supply the transferability judgement
+itself. This is implemented as `catalogue_card(mode="blinded")` with the arm
+wired in `scripts/live_arms.py --mode blinded`; it needs one live model run, so it is
+blocked on the same API key as G4 and should run in the same batch.
 
 A second reading matters for the real-data phase: the two claims with the
 highest contamination risk (C1, C4) are exactly the two that restate the
