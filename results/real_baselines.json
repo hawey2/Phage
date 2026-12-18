@@ -1,0 +1,490 @@
+{
+  "panel": {
+    "hosts": 200,
+    "phages": 105,
+    "assayed_pairs": 10006,
+    "positives": 333,
+    "positive_rate": 0.0333,
+    "untested_cells": 10994,
+    "hosts_with_no_positive": 69,
+    "phages_with_no_positive": 12,
+    "positives_in_top10_phages": 0.4414,
+    "rbp_per_phage_median": 2.0,
+    "rbp_per_phage_range": [
+      1,
+      8
+    ],
+    "loci_proteins_per_host_median": 19.0
+  },
+  "splits": {
+    "seed": 7,
+    "host_threshold": 0.995,
+    "phage_quantile": 0.05,
+    "phage_threshold": null,
+    "phage_clustering": "centred_cosine_on_rbp_profile",
+    "n_host_groups": 131,
+    "n_phage_groups": 44,
+    "tiers": {
+      "train": {
+        "pairs": 3596,
+        "positives": 131,
+        "positive_rate": 0.0364,
+        "hosts": 97,
+        "phages": 76
+      },
+      "val_in": {
+        "pairs": 900,
+        "positives": 25,
+        "positive_rate": 0.0278,
+        "hosts": 24,
+        "phages": 76
+      },
+      "val_gen": {
+        "pairs": 1360,
+        "positives": 54,
+        "positive_rate": 0.0397,
+        "hosts": 36,
+        "phages": 76
+      },
+      "test_t1_unseen_strain": {
+        "pairs": 1592,
+        "positives": 72,
+        "positive_rate": 0.0452,
+        "hosts": 43,
+        "phages": 76
+      },
+      "test_t2_unseen_phage": {
+        "pairs": 1204,
+        "positives": 29,
+        "positive_rate": 0.0241,
+        "hosts": 97,
+        "phages": 29
+      },
+      "test_t3_both_unseen": {
+        "pairs": 529,
+        "positives": 4,
+        "positive_rate": 0.0076,
+        "hosts": 43,
+        "phages": 29
+      }
+    }
+  },
+  "catalogue": {
+    "host.k_locus_cluster": {
+      "scope": "host",
+      "dim": 131
+    },
+    "host.k_locus_profile": {
+      "scope": "host",
+      "dim": 24
+    },
+    "host.k_locus_size": {
+      "scope": "host",
+      "dim": 2
+    },
+    "phage.rbp_family": {
+      "scope": "phage",
+      "dim": 44
+    },
+    "phage.rbp_profile": {
+      "scope": "phage",
+      "dim": 24
+    },
+    "phage.rbp_inventory": {
+      "scope": "phage",
+      "dim": 3
+    },
+    "pair.rbp_locus_similarity": {
+      "scope": "pair",
+      "dim": 2
+    },
+    "pair.rbp_family_x_kcluster_affinity": {
+      "scope": "pair",
+      "dim": 2
+    },
+    "pair.capsule_neighbour_infectors": {
+      "scope": "pair",
+      "dim": 3
+    }
+  },
+  "budget_per_search_arm": 19,
+  "arms": {
+    "expert_phagehostlearn": {
+      "groups": [
+        "host.k_locus_cluster",
+        "phage.rbp_family"
+      ],
+      "n_groups": 2,
+      "dim": 175,
+      "leak_rate": 1.0,
+      "val_in_ap": 0.2116,
+      "val_gen_ap": 0.2085,
+      "both_unseen": {
+        "ap": 0.0499,
+        "auroc": 0.6176,
+        "mcc": 0.0781,
+        "hit@5": 0.1985,
+        "n": 10006,
+        "positives": 333,
+        "threshold": 0.5653,
+        "fold_scores": [
+          0.0242,
+          0.0786,
+          0.0176,
+          0.0239,
+          0.0179,
+          0.0396,
+          0.0679,
+          0.0188,
+          0.0312,
+          0.0201,
+          0.0245,
+          0.0374,
+          0.0144,
+          0.0667,
+          0.0315,
+          0.0388,
+          0.067,
+          0.0078,
+          0.0656,
+          0.0205,
+          0.0483,
+          0.0696,
+          0.0248,
+          0.0502,
+          0.0077
+        ],
+        "n_folds": 25,
+        "coverage": 1.0
+      },
+      "both_unseen_ci95": [
+        0.0396,
+        0.0649
+      ],
+      "generalisation_gap": 0.1617,
+      "seconds": 18.3
+    },
+    "expert_adsorption": {
+      "groups": [
+        "host.k_locus_profile",
+        "phage.rbp_profile",
+        "pair.rbp_locus_similarity"
+      ],
+      "n_groups": 3,
+      "dim": 50,
+      "leak_rate": 0.0,
+      "val_in_ap": 0.4942,
+      "val_gen_ap": 0.3301,
+      "both_unseen": {
+        "ap": 0.036,
+        "auroc": 0.5379,
+        "mcc": 0.0185,
+        "hit@5": 0.2137,
+        "n": 10006,
+        "positives": 333,
+        "threshold": 0.0027,
+        "fold_scores": [
+          0.0721,
+          0.0863,
+          0.0214,
+          0.0665,
+          0.0224,
+          0.0606,
+          0.1117,
+          0.0761,
+          0.0599,
+          0.0208,
+          0.0971,
+          0.0575,
+          0.0171,
+          0.0974,
+          0.0887,
+          0.0442,
+          0.0756,
+          0.0129,
+          0.1008,
+          0.0395,
+          0.0748,
+          0.0613,
+          0.0161,
+          0.0899,
+          0.272
+        ],
+        "n_folds": 25,
+        "coverage": 1.0
+      },
+      "both_unseen_ci95": [
+        0.0306,
+        0.0461
+      ],
+      "generalisation_gap": 0.4582,
+      "seconds": 13.2
+    },
+    "mechanism_only": {
+      "groups": [
+        "host.k_locus_profile",
+        "phage.rbp_profile",
+        "pair.rbp_locus_similarity",
+        "pair.capsule_neighbour_infectors"
+      ],
+      "n_groups": 4,
+      "dim": 53,
+      "leak_rate": 0.0,
+      "val_in_ap": 0.46,
+      "val_gen_ap": 0.1784,
+      "both_unseen": {
+        "ap": 0.0404,
+        "auroc": 0.5181,
+        "mcc": 0.0355,
+        "hit@5": 0.2824,
+        "n": 10006,
+        "positives": 333,
+        "threshold": 0.0689,
+        "fold_scores": [
+          0.182,
+          0.1317,
+          0.1172,
+          0.0504,
+          0.0307,
+          0.0483,
+          0.0925,
+          0.074,
+          0.0473,
+          0.0191,
+          0.1371,
+          0.0407,
+          0.0148,
+          0.0888,
+          0.0413,
+          0.0395,
+          0.0737,
+          0.0149,
+          0.1231,
+          0.2031,
+          0.1222,
+          0.0627,
+          0.0166,
+          0.0557,
+          0.1321
+        ],
+        "n_folds": 25,
+        "coverage": 1.0
+      },
+      "both_unseen_ci95": [
+        0.0308,
+        0.0592
+      ],
+      "generalisation_gap": 0.4196,
+      "seconds": 18.5
+    },
+    "all_blocks": {
+      "groups": [
+        "host.k_locus_cluster",
+        "host.k_locus_profile",
+        "host.k_locus_size",
+        "phage.rbp_family",
+        "phage.rbp_profile",
+        "phage.rbp_inventory",
+        "pair.rbp_locus_similarity",
+        "pair.rbp_family_x_kcluster_affinity",
+        "pair.capsule_neighbour_infectors"
+      ],
+      "n_groups": 9,
+      "dim": 235,
+      "leak_rate": 0.2222,
+      "val_in_ap": 0.1987,
+      "val_gen_ap": 0.0579,
+      "both_unseen": {
+        "ap": 0.0339,
+        "auroc": 0.5053,
+        "mcc": 0.0106,
+        "hit@5": 0.1985,
+        "n": 10006,
+        "positives": 333,
+        "threshold": 0.0005,
+        "fold_scores": [
+          0.0239,
+          0.0678,
+          0.0359,
+          0.0292,
+          0.231,
+          0.029,
+          0.0525,
+          0.0397,
+          0.1697,
+          0.0375,
+          0.0471,
+          0.053,
+          0.0118,
+          0.0504,
+          0.0331,
+          0.0348,
+          0.1109,
+          0.0149,
+          0.0945,
+          0.0286,
+          0.0937,
+          0.065,
+          0.0234,
+          0.0486,
+          0.0081
+        ],
+        "n_folds": 25,
+        "coverage": 1.0
+      },
+      "both_unseen_ci95": [
+        0.0274,
+        0.0469
+      ],
+      "generalisation_gap": 0.1648,
+      "seconds": 22.6
+    },
+    "random_search": {
+      "groups": [
+        "host.k_locus_profile",
+        "pair.rbp_locus_similarity",
+        "phage.rbp_inventory",
+        "phage.rbp_profile"
+      ],
+      "n_groups": 4,
+      "dim": 53,
+      "leak_rate": 0.0,
+      "val_in_ap": 0.4976,
+      "val_gen_ap": 0.3644,
+      "both_unseen": {
+        "ap": 0.0343,
+        "auroc": 0.5056,
+        "mcc": 0.0143,
+        "hit@5": 0.2137,
+        "n": 10006,
+        "positives": 333,
+        "threshold": 0.0393,
+        "fold_scores": [
+          0.1868,
+          0.0641,
+          0.0187,
+          0.0993,
+          0.019,
+          0.0416,
+          0.0991,
+          0.1061,
+          0.0338,
+          0.017,
+          0.0829,
+          0.0593,
+          0.017,
+          0.0657,
+          0.0762,
+          0.0594,
+          0.0833,
+          0.0106,
+          0.1097,
+          0.1597,
+          0.1388,
+          0.0546,
+          0.0176,
+          0.0619,
+          0.0241
+        ],
+        "n_folds": 25,
+        "coverage": 1.0
+      },
+      "both_unseen_ci95": [
+        0.0288,
+        0.0445
+      ],
+      "generalisation_gap": 0.4633,
+      "seconds": 15.6
+    },
+    "greedy_forward": {
+      "groups": [
+        "host.k_locus_profile",
+        "phage.rbp_inventory"
+      ],
+      "n_groups": 2,
+      "dim": 27,
+      "leak_rate": 0.0,
+      "val_in_ap": 0.4792,
+      "val_gen_ap": 0.2755,
+      "both_unseen": {
+        "ap": 0.0321,
+        "auroc": 0.4809,
+        "mcc": 0.0084,
+        "hit@5": 0.1908,
+        "n": 10006,
+        "positives": 333,
+        "threshold": 0.3518,
+        "fold_scores": [
+          0.0222,
+          0.1277,
+          0.0234,
+          0.0489,
+          0.014,
+          0.0801,
+          0.0844,
+          0.023,
+          0.0714,
+          0.0195,
+          0.0543,
+          0.0624,
+          0.0097,
+          0.069,
+          0.0494,
+          0.0656,
+          0.0663,
+          0.0127,
+          0.0585,
+          0.1301,
+          0.1274,
+          0.0673,
+          0.0218,
+          0.0954,
+          0.0192
+        ],
+        "n_folds": 25,
+        "coverage": 1.0
+      },
+      "both_unseen_ci95": [
+        0.0265,
+        0.0403
+      ],
+      "generalisation_gap": 0.4471,
+      "seconds": 11.6
+    }
+  },
+  "label_only_baselines": {
+    "popularity": {
+      "val_gen": {
+        "ap": 0.2028,
+        "auroc": 0.735,
+        "mcc": 0.3241,
+        "hit@5": 0.6522,
+        "n": 1360,
+        "positives": 54,
+        "threshold": 7.0
+      }
+    },
+    "microbiologist": {
+      "val_gen": {
+        "ap": 0.172,
+        "auroc": 0.661,
+        "mcc": 0.3123,
+        "hit@5": 0.8696,
+        "n": 1360,
+        "positives": 54,
+        "threshold": 7.2239
+      }
+    },
+    "random": {
+      "val_gen": {
+        "ap": 0.0437,
+        "auroc": 0.5387,
+        "mcc": 0.0464,
+        "hit@5": 0.3478,
+        "n": 1360,
+        "positives": 54,
+        "threshold": 0.5803
+      }
+    }
+  }
+}
