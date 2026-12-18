@@ -1,0 +1,561 @@
+{
+  "base_rate": 0.0333,
+  "profile_dim": 128,
+  "arms": {
+    "expert_phagehostlearn": {
+      "groups": [
+        "host.k_locus_cluster",
+        "phage.rbp_family"
+      ],
+      "dim": 175,
+      "regimes": {
+        "random": {
+          "ap": 0.2855,
+          "auroc": 0.852,
+          "mcc": 0.3449,
+          "hit@5": 0.7023,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.862,
+          "mode": "random",
+          "fold_scores": [
+            0.3591,
+            0.2261,
+            0.3196,
+            0.2631,
+            0.3419
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 6.0
+        },
+        "host": {
+          "ap": 0.1405,
+          "auroc": 0.6831,
+          "mcc": 0.2177,
+          "hit@5": 0.5878,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.9016,
+          "mode": "host",
+          "fold_scores": [
+            0.1457,
+            0.2167,
+            0.1402,
+            0.0797,
+            0.1529
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 4.6
+        },
+        "phage": {
+          "ap": 0.0422,
+          "auroc": 0.5648,
+          "mcc": 0.0538,
+          "hit@5": 0.0534,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.2578,
+          "mode": "phage",
+          "fold_scores": [
+            0.0187,
+            0.0302,
+            0.0657,
+            0.0741,
+            0.0742
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 6.0
+        },
+        "both": {
+          "ap": 0.0499,
+          "auroc": 0.6176,
+          "mcc": 0.0781,
+          "hit@5": 0.1985,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.5653,
+          "mode": "both",
+          "fold_scores": [
+            0.0242,
+            0.0786,
+            0.0176,
+            0.0239,
+            0.0179,
+            0.0396,
+            0.0679,
+            0.0188,
+            0.0312,
+            0.0201,
+            0.0245,
+            0.0374,
+            0.0144,
+            0.0667,
+            0.0315,
+            0.0388,
+            0.067,
+            0.0078,
+            0.0656,
+            0.0205,
+            0.0483,
+            0.0696,
+            0.0248,
+            0.0502,
+            0.0077
+          ],
+          "n_folds": 25,
+          "coverage": 1.0,
+          "seconds": 24.5
+        }
+      }
+    },
+    "profiles_only": {
+      "groups": [
+        "host.k_locus_profile",
+        "phage.rbp_profile"
+      ],
+      "dim": 171,
+      "regimes": {
+        "random": {
+          "ap": 0.4598,
+          "auroc": 0.854,
+          "mcc": 0.4874,
+          "hit@5": 0.7176,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.4212,
+          "mode": "random",
+          "fold_scores": [
+            0.4357,
+            0.4362,
+            0.4183,
+            0.5321,
+            0.4948
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 8.1
+        },
+        "host": {
+          "ap": 0.1829,
+          "auroc": 0.6767,
+          "mcc": 0.2474,
+          "hit@5": 0.6565,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.1076,
+          "mode": "host",
+          "fold_scores": [
+            0.1789,
+            0.2452,
+            0.1412,
+            0.1578,
+            0.2166
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 7.9
+        },
+        "phage": {
+          "ap": 0.0434,
+          "auroc": 0.5639,
+          "mcc": 0.0614,
+          "hit@5": 0.0611,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.013,
+          "mode": "phage",
+          "fold_scores": [
+            0.0471,
+            0.0323,
+            0.0475,
+            0.0588,
+            0.0646
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 8.0
+        },
+        "both": {
+          "ap": 0.0316,
+          "auroc": 0.4787,
+          "mcc": 0.0107,
+          "hit@5": 0.3053,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.0731,
+          "mode": "both",
+          "fold_scores": [
+            0.0208,
+            0.0961,
+            0.0386,
+            0.0253,
+            0.0137,
+            0.0516,
+            0.1578,
+            0.0306,
+            0.0487,
+            0.0399,
+            0.0268,
+            0.0898,
+            0.0165,
+            0.0634,
+            0.0353,
+            0.051,
+            0.0582,
+            0.0147,
+            0.0838,
+            0.0266,
+            0.0623,
+            0.0599,
+            0.0184,
+            0.0724,
+            0.091
+          ],
+          "n_folds": 25,
+          "coverage": 1.0,
+          "seconds": 32.1
+        }
+      }
+    },
+    "pair_only": {
+      "groups": [
+        "pair.rbp_locus_similarity",
+        "pair.rbp_family_x_kcluster_affinity",
+        "pair.capsule_neighbour_infectors"
+      ],
+      "dim": 7,
+      "regimes": {
+        "random": {
+          "ap": 0.3375,
+          "auroc": 0.7601,
+          "mcc": 0.4654,
+          "hit@5": 0.5802,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.9773,
+          "mode": "random",
+          "fold_scores": [
+            0.3958,
+            0.3536,
+            0.2358,
+            0.3744,
+            0.3939
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 3.7
+        },
+        "host": {
+          "ap": 0.0334,
+          "auroc": 0.521,
+          "mcc": 0.0238,
+          "hit@5": 0.2061,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.0001,
+          "mode": "host",
+          "fold_scores": [
+            0.0185,
+            0.0515,
+            0.0284,
+            0.0414,
+            0.0399
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 2.8
+        },
+        "phage": {
+          "ap": 0.041,
+          "auroc": 0.5128,
+          "mcc": 0.0479,
+          "hit@5": 0.2366,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.0001,
+          "mode": "phage",
+          "fold_scores": [
+            0.0457,
+            0.0429,
+            0.0571,
+            0.0852,
+            0.0373
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 3.9
+        },
+        "both": {
+          "ap": 0.0323,
+          "auroc": 0.496,
+          "mcc": -0.0006,
+          "hit@5": 0.145,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.0004,
+          "mode": "both",
+          "fold_scores": [
+            0.0223,
+            0.0709,
+            0.0307,
+            0.0234,
+            0.1704,
+            0.0713,
+            0.0675,
+            0.0185,
+            0.0359,
+            0.0285,
+            0.0186,
+            0.0301,
+            0.1258,
+            0.0561,
+            0.0968,
+            0.0377,
+            0.0551,
+            0.0071,
+            0.1649,
+            0.024,
+            0.0969,
+            0.0999,
+            0.0311,
+            0.0736,
+            0.0077
+          ],
+          "n_folds": 25,
+          "coverage": 1.0,
+          "seconds": 15.7
+        }
+      }
+    },
+    "mechanism_only": {
+      "groups": [
+        "host.k_locus_profile",
+        "phage.rbp_profile",
+        "pair.rbp_locus_similarity",
+        "pair.capsule_neighbour_infectors"
+      ],
+      "dim": 176,
+      "regimes": {
+        "random": {
+          "ap": 0.4985,
+          "auroc": 0.8601,
+          "mcc": 0.4909,
+          "hit@5": 0.7405,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.4272,
+          "mode": "random",
+          "fold_scores": [
+            0.5107,
+            0.4687,
+            0.4678,
+            0.5632,
+            0.5279
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 8.8
+        },
+        "host": {
+          "ap": 0.179,
+          "auroc": 0.666,
+          "mcc": 0.2593,
+          "hit@5": 0.7099,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.064,
+          "mode": "host",
+          "fold_scores": [
+            0.1591,
+            0.2032,
+            0.1349,
+            0.1782,
+            0.2668
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 9.1
+        },
+        "phage": {
+          "ap": 0.0471,
+          "auroc": 0.5744,
+          "mcc": 0.0506,
+          "hit@5": 0.084,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.0016,
+          "mode": "phage",
+          "fold_scores": [
+            0.057,
+            0.0309,
+            0.0752,
+            0.0679,
+            0.067
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 8.5
+        },
+        "both": {
+          "ap": 0.0326,
+          "auroc": 0.4968,
+          "mcc": 0.0032,
+          "hit@5": 0.2672,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.0086,
+          "mode": "both",
+          "fold_scores": [
+            0.0261,
+            0.1288,
+            0.0698,
+            0.0403,
+            0.0195,
+            0.0628,
+            0.0718,
+            0.0298,
+            0.0294,
+            0.027,
+            0.03,
+            0.0438,
+            0.018,
+            0.0733,
+            0.0299,
+            0.0453,
+            0.1038,
+            0.0136,
+            0.0708,
+            0.121,
+            0.1046,
+            0.0616,
+            0.0162,
+            0.121,
+            0.1377
+          ],
+          "n_folds": 25,
+          "coverage": 1.0,
+          "seconds": 35.0
+        }
+      }
+    },
+    "all_blocks": {
+      "groups": [
+        "host.k_locus_cluster",
+        "host.k_locus_profile",
+        "host.k_locus_size",
+        "phage.rbp_family",
+        "phage.rbp_profile",
+        "phage.rbp_inventory",
+        "pair.rbp_locus_similarity",
+        "pair.rbp_family_x_kcluster_affinity",
+        "pair.capsule_neighbour_infectors"
+      ],
+      "dim": 358,
+      "regimes": {
+        "random": {
+          "ap": 0.3381,
+          "auroc": 0.7638,
+          "mcc": 0.4654,
+          "hit@5": 0.5725,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.9811,
+          "mode": "random",
+          "fold_scores": [
+            0.4228,
+            0.2874,
+            0.2859,
+            0.4171,
+            0.3653
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 10.0
+        },
+        "host": {
+          "ap": 0.0307,
+          "auroc": 0.4701,
+          "mcc": 0.0042,
+          "hit@5": 0.1679,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.0003,
+          "mode": "host",
+          "fold_scores": [
+            0.0192,
+            0.0432,
+            0.0277,
+            0.0329,
+            0.0418
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 9.9
+        },
+        "phage": {
+          "ap": 0.0476,
+          "auroc": 0.5757,
+          "mcc": 0.0724,
+          "hit@5": 0.2214,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.0002,
+          "mode": "phage",
+          "fold_scores": [
+            0.0238,
+            0.0354,
+            0.0867,
+            0.2076,
+            0.0525
+          ],
+          "n_folds": 5,
+          "coverage": 1.0,
+          "seconds": 9.8
+        },
+        "both": {
+          "ap": 0.032,
+          "auroc": 0.4771,
+          "mcc": 0.0107,
+          "hit@5": 0.1908,
+          "n": 10006,
+          "positives": 333,
+          "threshold": 0.0014,
+          "mode": "both",
+          "fold_scores": [
+            0.0151,
+            0.103,
+            0.0218,
+            0.0397,
+            0.0202,
+            0.0486,
+            0.1249,
+            0.0592,
+            0.0545,
+            0.0883,
+            0.0273,
+            0.0711,
+            0.0091,
+            0.0564,
+            0.0258,
+            0.0859,
+            0.1219,
+            0.0058,
+            0.1129,
+            0.0214,
+            0.1191,
+            0.079,
+            0.0311,
+            0.0569,
+            0.0091
+          ],
+          "n_folds": 25,
+          "coverage": 1.0,
+          "seconds": 40.6
+        }
+      }
+    }
+  }
+}

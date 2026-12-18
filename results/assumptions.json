@@ -1,0 +1,395 @@
+{
+  "checks": [
+    {
+      "code": "A1",
+      "name": "published panel recovered",
+      "status": "PASS",
+      "detail": "200 hosts x 105 phages, 10006 assayed, 333 positives (0.0333); on disk the matrix is [215, 132]",
+      "data": {
+        "hosts": 200,
+        "phages": 105,
+        "assayed_pairs": 10006,
+        "positives": 333,
+        "positive_rate": 0.0333,
+        "untested_cells": 10994,
+        "hosts_with_no_positive": 69,
+        "phages_with_no_positive": 12,
+        "positives_in_top10_phages": 0.4414,
+        "rbp_per_phage_median": 2.0,
+        "rbp_per_phage_range": [
+          1,
+          8
+        ],
+        "loci_proteins_per_host_median": 19.0
+      }
+    },
+    {
+      "code": "A2",
+      "name": "untested pairs are not negatives",
+      "status": "PASS",
+      "detail": "10994 cells left as NaN; assayed cells hold [0.0, 1.0]",
+      "data": {
+        "untested_cells": 10994
+      }
+    },
+    {
+      "code": "A3",
+      "name": "K-locus similarity aligns with Locibase",
+      "status": "PASS",
+      "detail": "shape (200, 200), symmetric=True, min diagonal=1.0000 (a diagonal below 1 means row i is not host i)",
+      "data": {
+        "shape": [
+          200,
+          200
+        ],
+        "min_diagonal": 1.0,
+        "symmetric": true
+      }
+    },
+    {
+      "code": "A4",
+      "name": "host clustering reproduces the published grouping",
+      "status": "PASS",
+      "detail": "clusters by threshold {0.995: 131, 0.99: 121, 0.95: 110, 0.9: 102}; the notebook reports 133 at 0.995 (a greedy variant, so a few groups' difference is expected)",
+      "data": {
+        "0.995": 131,
+        "0.99": 121,
+        "0.95": 110,
+        "0.9": 102
+      }
+    },
+    {
+      "code": "A5",
+      "name": "phage side splits into enough groups",
+      "status": "PASS",
+      "detail": "44 phage clusters merging the closest 5% of pairs on centred RBP profiles. Clusters at other cuts: {0.01: 77, 0.02: 65, 0.05: 44, 0.1: 23, 0.2: 13}. Enough for a both-unseen tier.",
+      "data": {
+        "n_phage_clusters": 44,
+        "distance_quantiles": {
+          "0.01": 0.0809,
+          "0.05": 0.2784,
+          "0.25": 0.7083,
+          "0.5": 1.0521,
+          "0.75": 1.3018,
+          "0.95": 1.5694
+        },
+        "clusters_by_quantile_cut": {
+          "0.01": 77,
+          "0.02": 65,
+          "0.05": 44,
+          "0.1": 23,
+          "0.2": 13
+        }
+      }
+    },
+    {
+      "code": "A6",
+      "name": "a single both-unseen holdout is too thin to score",
+      "status": "WARN",
+      "detail": "one T3 block holds 529 pairs with 4 positives (43 hosts x 29 phages). Average precision on that many positives is not an estimate to compare arms with, so the reported both-unseen number comes from the cross-fitted evaluation below, not from this block.",
+      "data": {
+        "pairs": 529,
+        "positives": 4,
+        "positive_rate": 0.0076,
+        "hosts": 43,
+        "phages": 29
+      }
+    },
+    {
+      "code": "A7",
+      "name": "ESM-2 tables join to the entities",
+      "status": "PASS",
+      "detail": "profiles reduced to 24 (host) and 24 (phage) components; 105 phages carry RBP embeddings; locus table is one pooled vector per host",
+      "data": {
+        "embeddings": {
+          "rbp": true,
+          "loci": true
+        },
+        "rbp_locus_available": true
+      }
+    },
+    {
+      "code": "A7b",
+      "name": "the similarity blocks are not constant columns",
+      "status": "PASS",
+      "detail": "RBP-to-locus similarity spans -0.8894 to 0.2206 (IQR 0.4667); phage-to-phage spans -0.7964 to 1.0 (IQR 0.5935). Both vary enough to carry information.",
+      "data": {
+        "rbp_locus_max": {
+          "min": -0.8894,
+          "median": -0.5096,
+          "max": 0.2206,
+          "iqr": 0.4667
+        },
+        "phage_phage": {
+          "min": -0.7964,
+          "median": -0.0521,
+          "max": 1.0,
+          "iqr": 0.5935
+        }
+      }
+    },
+    {
+      "code": "A8",
+      "name": "catalogue builds",
+      "status": "PASS",
+      "detail": "9 blocks, 235 columns in total; leaky blocks present: ['host.k_locus_cluster', 'phage.rbp_family']",
+      "data": {
+        "host.k_locus_cluster": 131,
+        "host.k_locus_profile": 24,
+        "host.k_locus_size": 2,
+        "phage.rbp_family": 44,
+        "phage.rbp_profile": 24,
+        "phage.rbp_inventory": 3,
+        "pair.rbp_locus_similarity": 2,
+        "pair.rbp_family_x_kcluster_affinity": 2,
+        "pair.capsule_neighbour_infectors": 3
+      }
+    },
+    {
+      "code": "A6b",
+      "name": "cross-fitted both-unseen covers the panel",
+      "status": "PASS",
+      "detail": "25 folds score 10006 pairs (100% of assayed) carrying 333 positives, each pair predicted by a model that saw neither its host nor its phage",
+      "data": {
+        "ap": 0.0536,
+        "auroc": 0.5797,
+        "mcc": 0.0991,
+        "hit@5": 0.2443,
+        "n": 10006,
+        "positives": 333,
+        "threshold": 0.6977,
+        "fold_scores": [
+          0.0569,
+          0.0355,
+          0.0227,
+          0.0311,
+          0.0204,
+          0.0996,
+          0.028,
+          0.0299,
+          0.0314,
+          0.0155,
+          0.0965,
+          0.0299,
+          0.03,
+          0.0324,
+          0.041,
+          0.0749,
+          0.0256,
+          0.0216,
+          0.0368,
+          0.0068,
+          0.0948,
+          0.009,
+          0.0138,
+          0.0193,
+          0.0364
+        ],
+        "n_folds": 25,
+        "coverage": 1.0
+      }
+    },
+    {
+      "code": "A9",
+      "name": "the hand-picked set collapses out of collection",
+      "status": "PASS",
+      "detail": "expert K-locus + RBP scores AP 0.2116 in-collection and 0.0536 cross-fitted both-unseen (gap 0.158); leak rate 1.0. The collapse this project studies is present in this panel.",
+      "data": {
+        "val_in_ap": 0.2116,
+        "both_unseen_ap": 0.0536,
+        "gap": 0.158,
+        "leak_rate": 1.0
+      }
+    },
+    {
+      "code": "A10",
+      "name": "cluster-level CI is narrow enough to compare arms",
+      "status": "PASS",
+      "detail": "all-blocks cross-fitted AP 0.041, 95% CI resampling host clusters [0.030, 0.054], width 0.024. Differences larger than this width are reportable.",
+      "data": {
+        "mean": 0.04132049173345935,
+        "lo": 0.029948994655816345,
+        "hi": 0.05362559279913027,
+        "width": 0.023676598143313923
+      }
+    }
+  ],
+  "panel": {
+    "hosts": 200,
+    "phages": 105,
+    "assayed_pairs": 10006,
+    "positives": 333,
+    "positive_rate": 0.0333,
+    "untested_cells": 10994,
+    "hosts_with_no_positive": 69,
+    "phages_with_no_positive": 12,
+    "positives_in_top10_phages": 0.4414,
+    "rbp_per_phage_median": 2.0,
+    "rbp_per_phage_range": [
+      1,
+      8
+    ],
+    "loci_proteins_per_host_median": 19.0
+  },
+  "splits": {
+    "seed": 7,
+    "host_threshold": 0.995,
+    "phage_quantile": 0.05,
+    "phage_threshold": null,
+    "phage_clustering": "centred_cosine_on_rbp_profile",
+    "n_host_groups": 131,
+    "n_phage_groups": 44,
+    "tiers": {
+      "train": {
+        "pairs": 3596,
+        "positives": 131,
+        "positive_rate": 0.0364,
+        "hosts": 97,
+        "phages": 76
+      },
+      "val_in": {
+        "pairs": 900,
+        "positives": 25,
+        "positive_rate": 0.0278,
+        "hosts": 24,
+        "phages": 76
+      },
+      "val_gen": {
+        "pairs": 1360,
+        "positives": 54,
+        "positive_rate": 0.0397,
+        "hosts": 36,
+        "phages": 76
+      },
+      "test_t1_unseen_strain": {
+        "pairs": 1592,
+        "positives": 72,
+        "positive_rate": 0.0452,
+        "hosts": 43,
+        "phages": 76
+      },
+      "test_t2_unseen_phage": {
+        "pairs": 1204,
+        "positives": 29,
+        "positive_rate": 0.0241,
+        "hosts": 97,
+        "phages": 29
+      },
+      "test_t3_both_unseen": {
+        "pairs": 529,
+        "positives": 4,
+        "positive_rate": 0.0076,
+        "hosts": 43,
+        "phages": 29
+      }
+    }
+  },
+  "expert_phagehostlearn": {
+    "groups": [
+      "host.k_locus_cluster",
+      "phage.rbp_family"
+    ],
+    "n_groups": 2,
+    "dim": 175,
+    "annotation_cost": 2,
+    "leak_rate": 1.0,
+    "objective": "val_gen",
+    "scores": {
+      "val_in": {
+        "ap": 0.2116,
+        "auroc": 0.8315,
+        "mcc": 0.3614,
+        "hit@5": 0.75,
+        "n": 900,
+        "positives": 25,
+        "threshold": 0.8268
+      },
+      "val_gen": {
+        "ap": 0.2085,
+        "auroc": 0.8232,
+        "mcc": 0.2821,
+        "hit@5": 0.8261,
+        "n": 1360,
+        "positives": 54,
+        "threshold": 0.8268
+      }
+    },
+    "objective_value": 0.2085,
+    "crossfit_both_unseen": {
+      "ap": 0.0536,
+      "auroc": 0.5797,
+      "mcc": 0.0991,
+      "hit@5": 0.2443,
+      "n": 10006,
+      "positives": 333,
+      "threshold": 0.6977,
+      "fold_scores": [
+        0.0569,
+        0.0355,
+        0.0227,
+        0.0311,
+        0.0204,
+        0.0996,
+        0.028,
+        0.0299,
+        0.0314,
+        0.0155,
+        0.0965,
+        0.0299,
+        0.03,
+        0.0324,
+        0.041,
+        0.0749,
+        0.0256,
+        0.0216,
+        0.0368,
+        0.0068,
+        0.0948,
+        0.009,
+        0.0138,
+        0.0193,
+        0.0364
+      ],
+      "n_folds": 25,
+      "coverage": 1.0
+    }
+  },
+  "all_blocks": {
+    "ap": 0.0396,
+    "auroc": 0.5537,
+    "mcc": 0.0369,
+    "hit@5": 0.2672,
+    "n": 10006,
+    "positives": 333,
+    "threshold": 0.0001,
+    "fold_scores": [
+      0.0537,
+      0.0425,
+      0.0396,
+      0.0369,
+      0.1006,
+      0.199,
+      0.0263,
+      0.0583,
+      0.0417,
+      0.0341,
+      0.1085,
+      0.0236,
+      0.0271,
+      0.0404,
+      0.043,
+      0.3076,
+      0.051,
+      0.1009,
+      0.0483,
+      0.0084,
+      0.1733,
+      0.0138,
+      0.0161,
+      0.0136,
+      0.0418
+    ],
+    "n_folds": 25,
+    "coverage": 1.0
+  }
+}
