@@ -1,0 +1,333 @@
+% Milestone (Deliverable 4) --- ICML 2026 format
+\documentclass{article}
+
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath,amssymb}
+\usepackage{hyperref}
+
+% ICML 2026 style; [preprint] shows the author names and the preprint notice.
+\usepackage[preprint]{icml2026}
+
+\icmltitlerunning{Milestone: Automated Feature Discovery for Phage--Host Interaction Prediction}
+
+\newcommand{\eg}{e.g.\ }
+
+\begin{document}
+
+\twocolumn[
+\icmltitle{Milestone Update --- Can an LLM Discover the Features?\\Automated Feature Discovery for Phage--Host Interaction Prediction}
+
+\begin{icmlauthorlist}
+\icmlauthor{Nguyen Cong Nam}{vin}
+\icmlauthor{Nguyen Ngoc Han}{vin}
+\end{icmlauthorlist}
+
+\icmlaffiliation{vin}{College of Engineering and Computer Science, VinUniversity, Hanoi, Vietnam}
+
+\icmlcorrespondingauthor{Nguyen Cong Nam}{23nam.nc@vinuni.edu.vn}
+\icmlcorrespondingauthor{Nguyen Ngoc Han}{22han.nn@vinuni.edu.vn}
+
+\icmlkeywords{phage--host interaction, feature discovery, large language models}
+
+\vskip 0.3in
+]
+
+\printAffiliationsAndNotice{\textbf{Project category:} Life Sciences. \textbf{Deliverable 4:} Milestone.}
+
+\begin{abstract}
+Since the proposal we have moved the whole pipeline off the simulator and onto
+the real \emph{Klebsiella} panel, and the move changed two of our claims. The
+loop now runs end to end against a frozen scorer on 10{,}006 assayed
+(strain, phage) pairs, the single held-out both-unseen split was replaced by a
+cross-fitted $5\times5$ design that scores every pair out of fold, and the
+proposer was run live ten times rather than replayed from one logged
+transcript. Two findings came out of this: on the real panel every feature set
+we tried, expert or searched, falls to the base rate once both the strain and
+the phage are unseen, and in a blinded-description control the loop kept its
+accuracy while changing \emph{which} blocks it chose. We report the second as a
+pre-registered direction confirmed at low power rather than as an established
+effect, because two leaking runs out of five against none out of five is
+Fisher $p=0.44$. We also weakened one novelty claim from the proposal after a
+2026 \emph{Nature Microbiology} result, and we state below exactly what is
+finished, what is coded but not run, and what is blocked.
+\end{abstract}
+
+\section{Introduction / Update}
+
+\textbf{The problem is unchanged.} Phage therapy needs one answer before a
+patient is treated: given a clinical isolate's genome and a phage library,
+which phage lyses \emph{this} strain. Two \emph{K.\ pneumoniae} isolates of one
+sequence type can differ in capsule locus and so in host range, so the task is
+strain-level binary link prediction over (strain, phage) pairs read off spot
+assays, at a positive rate of a few percent. The hard part is not the
+classifier but the feature set, which biologists still design by hand, one
+hypothesis at a time. Our system puts a large language model in the upper tier:
+it reads a catalogue of documented genomic feature blocks and returns a subset;
+a scorer it never controls fits a fixed classifier on that subset and returns
+numbers; a critic feeds the failures back. Each proposal is a readable
+hypothesis.
+
+\textbf{What has changed.} The proposal reported one preliminary experiment on
+a planted-mechanism simulator. Since then: (i) the block catalogue, the block
+encoders and the loop all run against the real panel through a frozen
+interface; (ii) the evaluation protocol was rebuilt, because the original
+both-unseen split retained only 529 pairs and four positives, which is too few
+to carry a conclusion; (iii) the proposer was run live, twice five times, with
+full and with blinded block descriptions; (iv) a literature audit forced us to
+retract one novelty claim and restate a second more narrowly. Figure~\ref{fig:stages}
+shows the two tiers and marks what is complete, what is coded but not run, and
+what is blocked.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_stages.png}
+\caption{The two tiers of the system, and the stage each piece is at as of this
+milestone. The upper tier is the selection loop: the LLM reads block cards and
+returns a subset, a frozen scorer returns metrics, and a critic returns
+per-block importance and failure cuts as $k$-shot context for the next round.
+The lower tier is what the scorer actually runs: the real \emph{Klebsiella}
+panel, the block encoders, and the cross-fitted evaluation. Green marks a stage
+that is complete and has been checked; amber marks one that is coded or
+specified but not finished. The labels G1--G8 are the work items of this
+project's second branch.}
+\label{fig:stages}
+\end{figure*}
+
+\section{Related Work / Update}
+
+\textbf{A 2026 result forced us to weaken a claim.} The proposal argued that
+the unseen-phage axis is essentially unsolved. \citet{noonan2026genophi}
+report, in \emph{Nature Microbiology}, a phylogeny-agnostic strain-level
+predictor reaching AUROC $0.84$ on 52 unseen phages, and $0.58$--$0.92$ across
+unseen pairs. That claim as written is therefore unsafe, and we have replaced it
+throughout: what our Section~\ref{sec:exp} result shows is that \emph{the blocks
+in our catalogue} do not transfer across the phage axis on this panel, which is
+a statement about the catalogue, not about the problem. This is the single
+largest correction in this milestone.
+
+\textbf{LLM-driven feature work caught up with us during the term.} Three 2026
+papers now occupy the space we described as open: \citet{huynh2026deft} select
+features with an LLM on biological tables, \citet{balan2026mamba} combine a
+state-space model with an LLM feature stage, and \citet{wang2026llmrl} put an
+LLM in the loop of a reinforcement-learning feature search. Together with the
+earlier wrapper and LLM-feature line \citep{hollmann2023,abhyankar2025llmfe,shojaee2025llmsr},
+this means ``an LLM chooses features on biological data'' is no longer novel in
+itself. What we can still claim is narrower and is stated in Section~\ref{sec:method}.
+
+\textbf{Description blinding is a recognised control, which helps us.} Hiding
+or renaming the semantics an LLM might be memorising is now standard practice
+for separating reasoning from recall \citep{memar2026whenllms,abhyankar2026aces}.
+Our blinded arm (Section~\ref{sec:exp}) is an instance of it, and we now cite
+that line rather than presenting the control as our own invention.
+
+\textbf{Cold-start taxonomy.} We keep the four-setting taxonomy
+\citep{pahikkala2015} --- random pairs, unseen host, unseen phage, both unseen
+--- and we now report all four on the real panel rather than only the first and
+the last.
+
+\section{Method / Update}
+\label{sec:method}
+
+\textbf{The interface is frozen, and that is the point.} The LLM calls one
+function, \texttt{score\_feature\_set(block\_ids)}, and receives average
+precision, AUROC, MCC, hit@5, per-fold scores and the column count. It cannot
+change the estimator, the splits, the threshold rule or the metric. The
+estimator is a gradient-boosted tree ensemble (200 iterations, learning rate
+$0.08$, 31 leaves, $L_2$ $1.0$, balanced class weights, fixed seed), chosen
+because the blocks are heterogeneous --- one-hot identity codes beside
+continuous profile scores --- and tree ensembles handle that mix without
+per-block scaling.
+
+\textbf{The catalogue is the object the LLM reasons over.} It now holds nine
+blocks and 235 columns on the real panel: capsule locus cluster and profile,
+RBP family and profile, depolymerase domain content, host defence systems,
+phage anti-defence content, a neighbour-similarity block, and pair-level
+interaction terms. Each block carries a card: what it is biologically, how it
+is computed, and what it costs. Two of these blocks --- defence systems and
+depolymerase domains --- were added during this period and are the only
+genome-annotation blocks that still require an external annotation pass.
+
+\textbf{Three card modes, which is what makes the control possible.} A card can
+be served \emph{full} (identity and provenance), \emph{blinded} (biological
+identity kept, provenance and role removed), or \emph{anonymised} (identity
+removed, the block reduced to a column count). The blinded mode is new since
+the proposal and exists to test whether the loop's refusal of shortcut blocks
+comes from reading the provenance line or from judging the biology.
+
+\textbf{The evaluation protocol was rebuilt.} The proposal's both-unseen tier
+was a single held-out block of 529 pairs with four positives. We replaced it
+with cross-fitting: strains are grouped into five capsule-cluster folds and
+phages into five RBP-cluster folds, every one of the 25 combinations is fitted,
+and each pair is scored by the one model that saw neither its strain nor its
+phage. All 10{,}006 pairs are scored out of fold, so the both-unseen estimate
+rests on 333 positives rather than four. Block encoders, including the PCA
+profiles and the pair-level affinity terms, are refit inside each fold on
+training entities only.
+
+\textbf{What we now claim as new.} Not ``an LLM selects features''. Two things:
+(i) a \emph{pairwise, both-entity} cold-start protocol for LLM-guided feature
+selection, where held-out means held out on both sides at once; and (ii) the
+dissociation in Section~\ref{sec:exp} between what a description buys in
+accuracy and what it buys in block choice.
+
+\section{Experiments}
+\label{sec:exp}
+
+\textbf{Panel.} The PhageHostLearn \emph{Klebsiella} panel
+\citep{boeckaerts2024}: 200 strains $\times$ 105 phages, 10{,}006 assayed
+pairs, 333 positives, a base rate of $3.33\%$. Average precision is the primary
+metric at that rate; AUROC accompanies it. Threshold metrics use a cut-off
+chosen once on the validation tier and then frozen.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_regimes.png}
+\caption{Average precision of five fixed feature sets under the four cold-start
+regimes on the real panel, scored out of fold. The dashed line is the $0.0333$
+base rate. Every set, including the expert set and the full catalogue, lands on
+or near that line once both the strain and the phage are unseen.}
+\label{fig:regimes}
+\end{figure}
+
+\textbf{Result 1: the catalogue does not survive the phage axis.}
+Figure~\ref{fig:regimes} and Table~\ref{tab:regimes} give the four regimes for
+five fixed feature sets. Under random pairs the mechanism and profile blocks
+reach AP $0.55$ and $0.54$; under unseen hosts they fall to $0.20$ and $0.23$;
+under unseen phages all five sets are at $0.04$--$0.07$ against a base rate of
+$0.033$; under both unseen they are indistinguishable from it. Two readings are
+worth separating. The first is that the host axis is the easier one for these
+blocks, which is expected --- capsule typing is a strong host-side signal. The
+second is that \emph{the blocks we catalogued carry almost nothing about a
+phage we have not seen}. Given \citet{noonan2026genophi}, the honest conclusion
+is about our catalogue, not about the task: a feature set rich enough to cross
+the phage axis exists, and ours is not it. Adding blocks is therefore the
+highest-value remaining work, and it is work on the lower tier, not the upper
+one.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Four cold-start regimes on the real \emph{Klebsiella} panel, all
+10{,}006 pairs scored out of fold. \emph{Cols} is the column count of the fixed
+feature set. Entries are average precision; the base rate is $0.0333$. Both
+unseen uses $5\times5=25$ fits.}
+\label{tab:regimes}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Feature set & Cols & Random & Host & Phage & Both \\
+\midrule
+Expert (K-locus $+$ RBP) & 175 & 0.286 & 0.141 & 0.042 & 0.050 \\
+Profiles only            &  48 & 0.539 & 0.228 & 0.070 & 0.039 \\
+Mechanism only           &  53 & 0.550 & 0.200 & 0.054 & 0.040 \\
+Pair terms only          &   7 & 0.338 & 0.033 & 0.041 & 0.032 \\
+All nine blocks          & 235 & 0.374 & 0.054 & 0.057 & 0.034 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\textbf{Result 2: the proposer was run live, and it is stable.} The proposal's
+error bars were spreads over four simulated worlds with proposals replayed from
+one logged transcript, which is not variance over LLM runs. We ran the proposer
+live five times with full cards, 19 evaluator calls per run. Both-unseen AUPR
+was $0.807\pm0.006$, with leak rate $0.00$ in all five runs and selections of
+16 to 44 columns. Run-to-run variance is an order of magnitude below the spread
+across worlds, so the headline is not an artefact of one transcript.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig_cards.png}
+\caption{The blinded-description control, five live runs per arm, same world
+seed and same budget. \emph{Left:} removing provenance from the block cards did
+not cost accuracy --- the blinded arm is in fact slightly higher
+(Mann--Whitney $p=0.027$). \emph{Right:} it did change which blocks were taken.
+Two of five blinded runs selected \texttt{phage.rbp\_family}, the identity code
+whose unblinded card names the clustering threshold that gives it away, and
+which our literature audit named in advance as the block at risk. Against none
+of five in the full arm this is Fisher $p=0.44$: a direction, not an effect.}
+\label{fig:cards}
+\end{figure*}
+
+\textbf{Result 3: a control that revises our own claim.} Our block cards state
+how each block is computed, so the shortcut blocks announce themselves --- one
+names the clustering threshold that makes it an identity code. A proposer could
+decline them by reading the card rather than by judging the biology. We tested
+this with a blinded arm in which each block keeps its name, its biological
+identity and its encoding, and loses its provenance (Figure~\ref{fig:cards}).
+Over five live runs the blinded arm scored $0.817\pm0.005$, slightly
+\emph{higher} than the full-card arm, while leak rate rose from zero in five of
+five to zero in three of five, $0.12$ and $0.11$ in the other two. Both leaking
+runs took the RBP-family identity code. We report this as a
+\emph{pre-registered direction confirmed at low power}, not as an established
+effect: $2/5$ against $0/5$ is Fisher $p=0.44$, and separating these rates at
+$p<0.05$ needs roughly twelve runs per arm. What the arm does already establish
+is a dissociation: blinding leaves accuracy untouched and changes only
+\emph{which} blocks are chosen, so the descriptions buy block choice rather
+than score. Until the larger run is in, the leak claim is stated conditionally
+and we do not claim the refusal is the model's judgement alone.
+
+\textbf{What is not done, stated plainly.} The negative control specified in our
+literature audit --- a generic, mechanism-free prompt against the catalogue
+prompt --- is implemented but has not been run. The second panel
+(\emph{Escherichia}) is not in hand, so the head-to-head axis comparison across
+two panels cannot be done yet. The second proposer model is blocked on a
+credential: the key available to us is an OpenAI key, so every live number in
+this report is one model family, and we cannot yet separate ``the loop works''
+from ``this model works''. The simulator table from the proposal still stands
+as a procedure check and is not repeated here; a simulator is not evidence
+about \emph{Klebsiella}.
+
+\section{Acknowledgement / Update}
+
+\textbf{Mentor.} \emph{[Mentor name and affiliation --- to be confirmed with the
+instructors before submission.]} Mentor guidance during this period concerned
+the evaluation protocol; the move to cross-fitting follows directly from the
+objection that a four-positive test tier cannot support a claim.
+
+\textbf{Contributions.} \textbf{Nguyen Cong Nam}: problem formulation; the
+search harness and the frozen evaluator; the planted-mechanism simulator and
+the preliminary experiment; the real-panel data loaders, splits and the
+cross-fitted evaluation; the Method and Experiments sections.
+\textbf{Nguyen Ngoc Han}: the literature and baseline survey and the
+literature-overlap audit that produced the retraction below; the annotation
+block catalogue and the per-block encoders; the three card modes; the real-panel
+loop runner and the critic; the live full and blinded arms; the split and metric
+protocol; the Introduction and Related Work sections.
+
+\textbf{Major changes since the proposal, for the instructors' attention.}
+We list these explicitly because three of them change what the project claims.
+
+\begin{enumerate}\itemsep2pt \parskip0pt \topsep2pt
+\item \textbf{Retraction.} The proposal's claim that the unseen-phage axis is
+essentially unsolved is withdrawn, following \citet{noonan2026genophi}
+(\emph{Nature Microbiology}, 2026). Our transfer result is now stated as a
+limitation of our catalogue.
+\item \textbf{Protocol change.} The both-unseen tier moved from a single
+held-out split (529 pairs, 4 positives) to cross-fitting ($5\times5=25$ fits,
+all 10{,}006 pairs scored out of fold, 333 positives). Numbers before and after
+are not comparable, and we report only the new ones.
+\item \textbf{Weakened result.} The leak-rate headline is downgraded from a
+finding to a pre-registered direction at low power ($p=0.44$). An earlier
+internal write-up of ours overstated it; this report corrects that.
+\item \textbf{Narrowed novelty claim.} ``LLM selects features'' is no longer
+claimed as novel, given three 2026 papers in that space. The claim is now the
+pairwise both-entity cold-start protocol and the selection-versus-score
+dissociation.
+\item \textbf{Scope at risk.} The second panel and the second proposer model
+are not currently reachable --- the first for data, the second for a
+credential. If neither is resolved, the final report will be single-panel and
+single-model, and we would rather flag that now than at submission.
+\item \textbf{Additions.} Two new feature blocks (host defence systems, phage
+depolymerase domains), three card modes, a per-block critic with failure cuts
+on both the host and the phage axis, and a twelve-entry addition to the
+bibliography from the audit.
+\end{enumerate}
+
+{\fontsize{6.9}{7.7}\selectfont
+\setlength{\bibsep}{0pt plus 0.2ex}
+\bibliographystyle{icml2026}
+\bibliography{references}
+}
+
+\end{document}

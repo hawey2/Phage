@@ -10,13 +10,15 @@ branch waited on was the join between the two, and that join now exists.
 
 ## Status
 
+Updated 2026-12-20, after the live runs and the Deliverable 4 milestone write-up.
+
 | Item | Was | Now | Where |
 | --- | --- | --- | --- |
 | G1 catalogue, real panel | done, unreviewed | **done, reviewed** — 9 blocks; 235 columns on the real panel (175 identity + 24 + 2 + 24 + 3 + 2 + 2 + 3) | `src/phagesim/real/catalogue_real.py` |
 | G2 per-block code | done, unreviewed | **done, reviewed** — see the review findings below | same |
 | G3 loop on the real interface | not started | **done, with one open design question** | `scripts/run_loop_real.py`, `src/phagesim/real/critic_real.py` |
-| G4 five live proposer runs | not started | **blocked: the key in `.env` is an OpenAI key** | `scripts/live_arms.py` |
-| G5 literature-overlap audit | not started | **done**, but its bibliography entries were never applied | `reports/G5_literature_overlap_audit.md` |
+| G4 five live proposer runs | not started | **done** — 5 full + 5 blinded runs on gpt-5.5 via an OpenAI proposer; the Anthropic arm is still blocked on a credential | `scripts/live_arms.py`, `results/live_*_openai.json` |
+| G5 literature-overlap audit | not started | **done**, and its bibliography entries are now applied (12 verified entries) | `reports/G5_literature_overlap_audit.md`, `proposal/references.bib` |
 | G6 perplexity, LLM-SR App. C | not started | **cannot be done as written**; the substitute is already pre-registered in G5 §4.4 | this file |
 | G7 anonymised control in the table | not started | **done** | `proposal/final_proposal.tex` |
 | G8 first-person voice | not started | **done** (one stale sentence; the voice was already first person) | same |
