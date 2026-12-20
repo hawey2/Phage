@@ -258,10 +258,27 @@ Neither placeholder can be resolved from the repository.
    resolved through the API; the "no LLM feature-discovery loop has been
    applied to biological sequence data" claim is deleted and replaced with the
    narrower claim that survives.
-6. **Live runs.** The `full` arm is done: **T3 0.807 ± 0.006 over five
-   independent runs, leak rate 0.00 in all five**, at 5 to 44 columns. The
-   blinded arm is running. Both used `gpt-5.5`, not Claude, so they are a
-   separate arm and not an error bar on the replayed 0.792.
+6. **Live runs. Done, and the blinded arm revised a headline claim.**
+
+   | Arm | T3 AUPR | Leak rate | Columns |
+   | --- | ---: | --- | --- |
+   | full descriptions | 0.807 ± 0.006 | 0.00 in all 5 runs | 16–44 |
+   | blinded descriptions | 0.817 ± 0.005 | 0.00, 0.00, 0.00, 0.12, 0.11 | 5–83 |
+
+   Two of five blinded runs select `phage.rbp_family` — exactly the block the
+   G5 audit predicted, the one whose unblinded description names the 80%
+   clustering threshold that makes it an identity code. The affinity blocks
+   are refused in both arms. So the leak-0.00 headline is **conditional on our
+   wording**, and about half of the refusal was handed to the model by us.
+
+   Two further readings. Blinding did not cost accuracy (0.817 against 0.807),
+   so the descriptions buy block *choice*, not score. And the two leaking runs
+   scored 0.819 and 0.818, as high as any — in this world a leaky block
+   alongside causal ones is not punished on T3, consistent with the whole
+   catalogue reaching 0.780 at leak 0.25. Leak rate measures what a procedure
+   selects, and it should not be sold as a predictor of transfer.
+
+   Both arms used `gpt-5.5`, so neither is an error bar on the replayed 0.792.
 
 ## Order of work
 

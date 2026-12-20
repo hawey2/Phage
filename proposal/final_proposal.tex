@@ -379,13 +379,28 @@ each block's identity and removes only its provenance.
 \textbf{Caveats.} The $\pm$ figures in Table~\ref{tab:prelim} are spreads over
 four simulated worlds with proposals replayed from one logged transcript, so
 they are not variance over LLM runs. We therefore ran the proposer live, five
-independent times on one world: T3 AUPR $0.807\pm0.006$ with leak rate 0.00 in
-every run, at widths between 5 and 44 columns. Run-to-run variance is thus an
-order of magnitude smaller than the spread across worlds, and the refusal of
-the shortcut blocks reproduces across independent generations rather than
-being a property of one transcript. Those runs used a different model from the
-one that wrote the transcript, so they are reported as their own arm and are
-not folded into the headline figure. And \emph{a simulator is
+independent times on one world: T3 AUPR $0.807\pm0.006$, leak rate 0.00 in
+every run, at 16 to 44 columns. Run-to-run variance is an order of magnitude
+below the spread across worlds, so the result is not a property of one
+transcript. These runs used a different model from the one that wrote the
+transcript and are reported as their own arm, not folded into the headline.
+
+\textbf{A control that revises our own claim.} Our block descriptions state
+how each block was computed, and the two shortcut blocks therefore announce
+themselves --- one names the 80\% clustering threshold that makes it an
+identity code, the others say their numbers come from the training panel. A
+proposer could decline them by reading the description rather than by
+judging the biology. We tested this with a blinded arm: each block keeps its
+name, its biological identity and its encoding, and loses its provenance and
+any statement of its role. Over five live runs the blinded arm scores
+$0.817\pm0.005$, no worse, but leak rate rises from 0.00 to a mean of 0.05 ---
+and the blocks it starts selecting are the RBP-family identity code, in two
+runs of five, which is precisely the block whose unblinded description gave
+the answer away. We therefore state the leak result as conditional: the loop
+declines lineage shortcuts \emph{when the catalogue documents how each block
+is computed}, and roughly half of that refusal is carried by our wording
+rather than by the model. Writing informative descriptions is part of the
+method, not a neutral choice, and this is the measurement that shows it. And \emph{a simulator is
 not evidence about Klebsiella}: it shows only that the procedure recovers a
 planted mechanism and rejects a known shortcut.
 

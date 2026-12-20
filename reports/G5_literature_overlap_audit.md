@@ -250,3 +250,43 @@ Entries appended to `deliverable3/references.bib` in the same commit:
 `dunstan2023ompk36`, `dunstan2021depolymerase`, `latka2019rbp`,
 `noreika2023rak2`, `lukianova2023k5`, `ferriol2024hunting`, `lam2022kaptive`
 (already present).
+
+---
+
+## 6. Addendum, 2026-12-20: the blinded arm was run, and it confirms 3.1
+
+Section 3.1 argued that our own block descriptions restate the answer, and
+proposed a blinded arm to find out. That arm has now run live, five
+independent times per mode, on world 20261031 with `gpt-5.5`
+(`results/live_full_openai.json`, `results/live_blinded_openai.json`).
+
+| Arm | T3 AUPR | Leak rate per run | Columns |
+| --- | ---: | --- | --- |
+| full descriptions | 0.807 ± 0.006 | 0.00, 0.00, 0.00, 0.00, 0.00 | 16–44 |
+| blinded descriptions | 0.817 ± 0.005 | 0.00, 0.00, 0.00, 0.12, 0.11 | 5–83 |
+
+**The prediction held, and it names the right block.** The two blinded runs
+that leak both select `phage.rbp_family` — the block whose unblinded
+description says its families are "assigned by clustering RBPs at 80\%
+identity", which is the sentence 3.1 flagged. Removing that sentence is
+enough to make the block attractive again in 40% of runs.
+
+**What survives blinding.** Neither arm ever selects the affinity blocks.
+Their blinded descriptions still retain "with the number of observations
+behind it", which is itself a hint that the block is an empirical lookup, so
+this is not a clean negative: a stricter blinding would remove that phrase
+too, and should, before the result is reported.
+
+**What this does to the headline.** Leak rate 0.00 is no longer attributable
+to the model alone. The honest claim is conditional: the loop declines
+lineage shortcuts when the catalogue documents how each block is computed,
+and roughly half that refusal is carried by our wording. This weakens
+"the loop avoids shortcuts" and strengthens a different claim --- that
+description quality is a design variable of the method, with a measured
+effect size --- which is the more useful finding of the two.
+
+**One more thing worth reporting.** Blinding cost nothing in accuracy, and the
+two leaking runs scored 0.819 and 0.818, among the highest. In this world a
+shortcut block alongside causal ones is not penalised on T3, which matches the
+whole catalogue reaching 0.780 at leak 0.25. Leak rate measures what a
+procedure *selects*; it should not be presented as a predictor of transfer.
