@@ -42,10 +42,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from _env import anthropic_key_problem, load_env  # noqa: E402
+from _env import key_problem, load_env  # noqa: E402
 from phagesim.cli import BUDGET, final_score  # noqa: E402
 from phagesim.evaluate import build_benchmark  # noqa: E402
-from phagesim.search import AnthropicProposer, run_search  # noqa: E402
+from phagesim.search import AnthropicProposer, OpenAIProposer, run_search  # noqa: E402
 from phagesim.simulate import make_world  # noqa: E402
 
 
@@ -57,17 +57,24 @@ def main() -> int:
     ap.add_argument("--world-seed", type=int, default=20261031)
     ap.add_argument("--bench-seed", type=int, default=7)
     ap.add_argument("--objective", default="val_gen")
-    ap.add_argument("--model", default="claude-opus-5-5")
+    ap.add_argument("--provider", choices=("anthropic", "openai"), default="anthropic",
+                    help="which API answers the proposer. The OpenAI arm measures how far "
+                         "the selection depends on the model; it is not an error bar on the "
+                         "reported figure, whose transcript was written by Claude.")
+    ap.add_argument("--model", default=None,
+                    help="default: claude-opus-5-5 (anthropic) or gpt-5.5 (openai)")
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--budget", type=int, default=BUDGET)
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
     load_env()
-    problem = anthropic_key_problem()
+    problem = key_problem(args.provider)
     if problem:
         print(f"{problem} Nothing was run.", file=sys.stderr)
         return 2
+    Proposer = AnthropicProposer if args.provider == "anthropic" else OpenAIProposer
+    model = args.model or ("claude-opus-5-5" if args.provider == "anthropic" else "gpt-5.5")
 
     world = make_world(args.world_seed)
     bench = build_benchmark(world, seed=args.bench_seed)
@@ -76,8 +83,8 @@ def main() -> int:
     runs = []
     for i in range(args.runs):
         t0 = time.time()
-        proposer = AnthropicProposer(
-            model=args.model, temperature=args.temperature, card_mode=args.mode
+        proposer = Proposer(
+            model=model, temperature=args.temperature, card_mode=args.mode
         )
         out = run_search(
             bench,
@@ -115,7 +122,8 @@ def main() -> int:
     ok = [r for r in runs if "error" not in r]
     summary = {
         "mode": args.mode,
-        "model": args.model,
+        "provider": args.provider,
+        "model": model,
         "runs": args.runs,
         "completed": len(ok),
         "world_seed": args.world_seed,

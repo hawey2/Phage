@@ -43,32 +43,41 @@ def load_env(path: str | Path | None = None) -> list[str]:
             os.environ[name] = value
             loaded.append(name)
 
-    # The proposer reads ANTHROPIC_API_KEY; accept API_KEY as the alias.
-    if not os.environ.get("ANTHROPIC_API_KEY") and os.environ.get("API_KEY"):
-        os.environ["ANTHROPIC_API_KEY"] = os.environ["API_KEY"]
-        loaded.append("ANTHROPIC_API_KEY (from API_KEY)")
+    # The project's .env spells the credential `API_KEY`. Route it to the
+    # provider its prefix identifies, so one file serves either arm.
+    generic = os.environ.get("API_KEY", "")
+    if generic:
+        target = "OPENAI_API_KEY" if generic.startswith(("sk-proj-", "sk-svcacct-")) \
+            else "ANTHROPIC_API_KEY"
+        if not os.environ.get(target):
+            os.environ[target] = generic
+            loaded.append(f"{target} (from API_KEY)")
     return loaded
 
 
-def anthropic_key_problem() -> str | None:
-    """Why the credential in the environment will not work, or None.
+def key_problem(provider: str = "anthropic") -> str | None:
+    """Why the credential for `provider` will not work, or None.
 
     Cheap shape checks only, so a wrong-provider key fails here instead of as
     an HTTP 401 three minutes into a paid run.  Never returns the value.
     """
+    if provider == "openai":
+        key = os.environ.get("OPENAI_API_KEY", "")
+        if not key:
+            return "No OpenAI key. Put OPENAI_API_KEY (or API_KEY) in .env, or export it."
+        if key.startswith("sk-ant-"):
+            return ("The key is an Anthropic key (sk-ant-...), but this arm calls "
+                    "api.openai.com. Use --provider anthropic.")
+        return None
+
     key = os.environ.get("ANTHROPIC_API_KEY", "")
     if not key:
-        return ("No API key. Put ANTHROPIC_API_KEY (or API_KEY) in .env, or export it.")
+        return "No Anthropic key. Put ANTHROPIC_API_KEY (or API_KEY) in .env, or export it."
     if key.startswith(("sk-proj-", "sk-svcacct-")):
-        return (
-            "The key in .env is an OpenAI key (it starts with 'sk-proj-'), and this "
-            "runner calls api.anthropic.com, which will reject it with a 401. Either "
-            "put an Anthropic key (sk-ant-...) in .env, or run a proposer written "
-            "against the OpenAI API."
-        )
+        return ("The key is an OpenAI key (it starts with 'sk-proj-'), but this arm calls "
+                "api.anthropic.com, which answers 401. Use --provider openai, or put an "
+                "Anthropic key (sk-ant-...) in .env.")
     if not key.startswith("sk-ant-"):
-        return (
-            "The key in .env does not look like an Anthropic key (those start with "
-            "'sk-ant-'). If it is a proxy credential, set ANTHROPIC_BASE_URL too."
-        )
+        return ("The key does not look like an Anthropic key (those start with 'sk-ant-'). "
+                "If it is a proxy credential, set ANTHROPIC_BASE_URL too.")
     return None

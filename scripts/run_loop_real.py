@@ -42,11 +42,12 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
-from _env import load_env  # noqa: E402
+from _env import key_problem, load_env  # noqa: E402
 from phagesim.real import catalogue_real as cat  # noqa: E402
 from phagesim.real import critic_real, evaluate_real as ev, loaders, splits  # noqa: E402
 from phagesim.search import (  # noqa: E402
     AnthropicProposer,
+    OpenAIProposer,
     GreedyForwardProposer,
     RandomProposer,
     TranscriptProposer,
@@ -82,7 +83,9 @@ def main() -> int:
                     default="greedy")
     ap.add_argument("--transcript", default="experiments/proposals/real_loop.jsonl")
     ap.add_argument("--card-mode", choices=cat.CARD_MODES, default="full")
-    ap.add_argument("--model", default="claude-opus-5-5")
+    ap.add_argument("--provider", choices=("anthropic", "openai"), default="anthropic")
+    ap.add_argument("--model", default=None,
+                    help="default: claude-opus-5-5 (anthropic) or gpt-5.5 (openai)")
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--budget", type=int, default=19)
     ap.add_argument("--batch", type=int, default=3)
@@ -148,8 +151,16 @@ def main() -> int:
                  else [{"name": n, "scope": n.split(".")[0], "dim": 0,
                         "description": "mock block"} for n in names])
         load_env()
-        proposer = AnthropicProposer(model=args.model, temperature=args.temperature,
-                                     cards=cards, scoring_note=SCORING_NOTE)
+        # --print-prompt sends nothing, so it must work without a credential.
+        problem = None if args.print_prompt else key_problem(args.provider)
+        if problem:
+            print(problem, file=sys.stderr)
+            return 2
+        Proposer = AnthropicProposer if args.provider == "anthropic" else OpenAIProposer
+        model = args.model or ("claude-opus-5-5" if args.provider == "anthropic"
+                               else "gpt-5.5")
+        proposer = Proposer(model=model, temperature=args.temperature,
+                            cards=cards, scoring_note=SCORING_NOTE)
 
     if args.print_prompt:
         if not hasattr(proposer, "build_prompt"):

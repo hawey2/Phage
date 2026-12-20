@@ -153,20 +153,23 @@ class TranscriptProposer:
         return [{"groups": e["groups"], "rationale": e.get("rationale", "")} for e in batch[:n]]
 
 
-class AnthropicProposer:
-    """Live proposer.  Requires ANTHROPIC_API_KEY; not exercised in the pilot run.
+class CatalogueProposer:
+    """Shared by the live proposers: the prompt, and nothing about transport.
 
     The prompt carries, in order: the task, the catalogue cards, the scoring
     rule, and the k highest-scoring prior proposals with their critic reports.
     That ordering is OPRO's meta-prompt with LLM-FE's k-shot demonstrations.
+    It is plain text with no provider-specific structure, which is why the same
+    prompt can be sent to either API and the two runs stay comparable.
     """
 
-    name = "llm_anthropic"
+    name = "llm"
 
-    def __init__(self, model: str = "claude-opus-5-5", temperature: float = 0.8,
+    def __init__(self, model: str, temperature: float = 0.8,
                  anonymised: bool = False, card_mode: str | None = None,
                  cards: list[dict[str, Any]] | None = None,
-                 scoring_note: str | None = None) -> None:
+                 scoring_note: str | None = None,
+                 prompt_override: str | None = None) -> None:
         self.model, self.temperature, self.anonymised = model, temperature, anonymised
         # `cards` overrides the simulator catalogue, so the same proposer runs
         # against the real panel's nine blocks.  The caller builds them (and
@@ -180,8 +183,14 @@ class AnthropicProposer:
         # middle ablation: block identities kept, provenance and mechanism
         # hints removed (see catalogue.BLINDED_DESCRIPTIONS).
         self.card_mode = card_mode
+        # Sends this text instead of the catalogue prompt, for experiments that
+        # use the transport but not the loop -- the recall baseline, which asks
+        # the model what it would propose with no catalogue at all.
+        self.prompt_override = prompt_override
 
     def build_prompt(self, context: list[Record], n: int) -> str:
+        if self.prompt_override is not None:
+            return self.prompt_override
         cards = self.cards if self.cards is not None else catalogue_card(
             self.anonymised, mode=self.card_mode
         )
@@ -212,6 +221,25 @@ class AnthropicProposer:
         ]
         return "\n".join(lines)
 
+    @staticmethod
+    def _parse(text: str, n: int) -> list[dict[str, Any]]:
+        start, end = text.find("["), text.rfind("]")
+        if start < 0 or end < 0:
+            raise ValueError(f"no JSON array in the reply: {text[:200]!r}")
+        return json.loads(text[start : end + 1])[:n]
+
+    def propose(self, iteration: int, context: list[Record], n: int) -> list[dict[str, Any]]:
+        raise NotImplementedError
+
+
+class AnthropicProposer(CatalogueProposer):
+    """Live proposer against api.anthropic.com.  Requires ANTHROPIC_API_KEY."""
+
+    name = "llm_anthropic"
+
+    def __init__(self, model: str = "claude-opus-5-5", **kw: Any) -> None:
+        super().__init__(model=model, **kw)
+
     def propose(self, iteration: int, context: list[Record], n: int) -> list[dict[str, Any]]:
         import os
         import urllib.request
@@ -238,8 +266,72 @@ class AnthropicProposer:
             },
         )
         text = json.loads(urllib.request.urlopen(req, timeout=120).read())["content"][0]["text"]
-        start, end = text.find("["), text.rfind("]")
-        return json.loads(text[start : end + 1])[:n]
+        return self._parse(text, n)
+
+
+class OpenAIProposer(CatalogueProposer):
+    """Live proposer against api.openai.com.  Requires OPENAI_API_KEY.
+
+    Same prompt as the Anthropic arm, so a difference between the two is a
+    difference between the models and not between two prompts.  Note what this
+    arm can and cannot be: it measures how far the selection depends on which
+    model proposes, which is its own result.  It is NOT an error bar on the
+    reported 0.792 +/- 0.040, because the transcript behind that figure was
+    written by Claude.
+
+    The gpt-5 and later models reject `max_tokens` and some reject
+    `temperature`; both are dropped on the retry rather than hard-coded, so one
+    model name does not silently become unusable.
+    """
+
+    name = "llm_openai"
+
+    def __init__(self, model: str = "gpt-5.5", **kw: Any) -> None:
+        super().__init__(model=model, **kw)
+
+    def _request(self, body: dict[str, Any], key: str) -> str:
+        import os
+        import urllib.request
+
+        req = urllib.request.Request(
+            os.environ.get("OPENAI_BASE_URL", "https://api.openai.com").rstrip("/")
+            + "/v1/chat/completions",
+            data=json.dumps(body).encode(),
+            headers={"content-type": "application/json", "Authorization": f"Bearer {key}"},
+        )
+        reply = json.loads(urllib.request.urlopen(req, timeout=300).read())
+        return reply["choices"][0]["message"]["content"]
+
+    def propose(self, iteration: int, context: list[Record], n: int) -> list[dict[str, Any]]:
+        import os
+        import urllib.error
+
+        key = os.environ.get("OPENAI_API_KEY")
+        if not key:
+            raise RuntimeError("OPENAI_API_KEY not set; use --proposer llm_transcript")
+        messages = [{"role": "user", "content": self.build_prompt(context, n)}]
+        body: dict[str, Any] = {
+            "model": self.model,
+            "messages": messages,
+            "max_completion_tokens": 4000,
+            "temperature": self.temperature,
+        }
+        for _ in range(3):
+            try:
+                return self._parse(self._request(body, key), n)
+            except urllib.error.HTTPError as exc:
+                if exc.code != 400:
+                    raise
+                detail = exc.read().decode()
+                dropped = False
+                for param in ("temperature", "max_completion_tokens"):
+                    if f"'{param}'" in detail and param in body:
+                        body.pop(param)
+                        dropped = True
+                        break
+                if not dropped:
+                    raise RuntimeError(f"OpenAI rejected the request: {detail[:300]}") from exc
+        raise RuntimeError("OpenAI kept rejecting the request after dropping parameters")
 
 
 def run_search(
