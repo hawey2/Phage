@@ -109,13 +109,21 @@ optimisers~\citep{yang2024opro,shojaee2025llmsr}. A catalogue of named
 annotation blocks, each with a one-line description of what the tool reports,
 is the interface: the LLM picks blocks with a rationale for each, a frozen
 evaluator scores the fitted model on held-out entities, and a critic turns the
-scalar into an error report. We contribute (i) biological feature discovery as
-LLM-driven search over an annotation catalogue, with an
-\emph{operationalisation} step --- every feature must be a computable sequence
-statistic --- that tabular feature engineering does not need; (ii) a cold-start
-protocol with entity-clustered splits and imbalance-aware metrics; (iii) a
-contamination protocol separating discovery from recall of literature; (iv) an
-open harness with a planted-mechanism simulator.
+scalar into an error report. We contribute (i) a both-unseen evaluation
+protocol for sparse host-range matrices: on a panel this size a single
+both-unseen tier retains four positives, so we cross five host-cluster folds
+against five phage-cluster folds and score every assayed pair out of fold;
+(ii) the finding that under that protocol \emph{adding identity features is
+harmful rather than neutral} --- the full catalogue loses to a set a fifth its
+width, because identity columns are all-zero on held-out rows and a model that
+split on them is extrapolating, an effect a single holdout hides; (iii)
+biological feature selection as LLM-driven search over an annotation
+catalogue, with an \emph{operationalisation} step --- every feature must be a
+computable sequence statistic --- that tabular feature engineering does not
+need, and a contamination protocol separating discovery from recall of
+literature; (iv) an open harness with a planted-mechanism simulator in which
+the causal and shortcut blocks are known, so selection quality is measurable
+and not merely inferred.
 
 \textbf{Why an LLM, why at the feature stage, and why it is efficient.} The
 search space is one of \emph{named biological objects} --- \texttt{wzi} allele,
@@ -134,11 +142,17 @@ assays (weeks of bench work per hundred labels) or a biologist positing a
 feature family (months), whereas a loop iteration is one LLM call and one model
 fit, spending \emph{labels already collected} better (Table~\ref{tab:prelim}).
 
-\textbf{Novelty and impact.} To our knowledge no LLM feature-discovery loop has
-been applied to biological sequence data or evaluated under cold-start splits;
-CAAFE and its successors operate on tabular data. If it works, a lab gets
-candidate determinants with rationales in hours, not publication cycles; if it
-fails, the contamination arms localise where LLM priors stop paying.
+\textbf{Novelty and impact.} LLM-driven feature selection reached biological
+data during 2026: \citet{huynh2026deft} generate DNA-sequence features inside
+a decision tree, \citet{balan2026mamba} filter genomic features and audit the
+model's stated rationale, and \citet{wang2026llmrl} place an LLM proposer and
+reviewer around bioinformatics feature selection. What is not yet done, and is
+what we claim, is this loop for \emph{pairwise} prediction evaluated under
+cold start on \emph{both} entities, where a feature that identifies either
+entity is worthless by construction --- a regime in which, as our preliminary
+runs show, selecting more features can hurt. If it works, a lab gets candidate
+determinants with rationales in hours, not publication cycles; if it fails,
+the contamination arms localise where LLM priors stop paying.
 
 \section{Related Work}
 
@@ -159,9 +173,17 @@ description that emits feature code; LLM-FE~\citep{abhyankar2025llmfe} casts
 feature
 engineering as program search with an island archive and Boltzmann $k$-shot
 sampling, after LLM-SR~\citep{shojaee2025llmsr}; OPRO gives the pattern for
-optimisation state, a scored trajectory in the prompt~\citep{yang2024opro}. We
-depart in that a proposal must compile into an annotation pipeline over
-genomes, and our held-out split is an independent collection.
+optimisation state, a scored trajectory in the prompt~\citep{yang2024opro}.
+During 2026 this line reached biological data: DEFT generates DNA-sequence
+features inside a decision tree with a justification per
+node~\citep{huynh2026deft}, \citet{balan2026mamba} reduce a 5{,}000-gene
+baseline to 17 genes while auditing whether the stated biology is correct, and
+\citet{wang2026llmrl} wrap an LLM proposer and reviewer around bioinformatics
+feature selection; \citet{memar2026whenllms} ask systematically when this helps
+at all. We depart from all of these in the evaluation rather than in the loop:
+a proposal must compile into an annotation pipeline over genomes, the unit of
+prediction is a \emph{pair}, and the held-out split removes both entities, so
+a feature that identifies either one scores nothing.
 
 \textbf{Evaluation under cold start.} The four-setting taxonomy of
 drug--target prediction (both entities seen; unseen phage; unseen host; both
@@ -345,12 +367,25 @@ stripping the biology from block names and descriptions, changing nothing
 else, drops the loop to $0.394\pm0.071$, statistically indistinguishable from
 random search at $0.405\pm0.082$. What the procedure contributes is the prior
 carried by the descriptions, not the search --- the \mbox{``w/o Prior''}
-ablation of LLM-SR reproduced in a new domain.
+ablation of LLM-SR reproduced in a new domain. Stripping names is by now the
+standard control for separating recall from reasoning, and it does not always
+point the same way: \citet{abhyankar2026aces} run it on dynamical-system
+discovery and find performance \emph{rising} on the anonymised benchmark. We
+therefore read our 0.398 drop as a clean instance of a known control rather
+than a new one, and we respect its documented limitation --- block names carry
+semantics even once descriptions are gone --- which is why a middle arm keeps
+each block's identity and removes only its provenance.
 
-\textbf{Caveats.} The $\pm$ figures are spreads over four simulated worlds with
-proposals replayed from one logged transcript, so they are not variance over
-LLM runs; independent live runs of the proposer are underway to supply that
-interval, and we will report it beside these numbers. And \emph{a simulator is
+\textbf{Caveats.} The $\pm$ figures in Table~\ref{tab:prelim} are spreads over
+four simulated worlds with proposals replayed from one logged transcript, so
+they are not variance over LLM runs. We therefore ran the proposer live, five
+independent times on one world: T3 AUPR $0.807\pm0.006$ with leak rate 0.00 in
+every run, at widths between 5 and 44 columns. Run-to-run variance is thus an
+order of magnitude smaller than the spread across worlds, and the refusal of
+the shortcut blocks reproduces across independent generations rather than
+being a property of one transcript. Those runs used a different model from the
+one that wrote the transcript, so they are reported as their own arm and are
+not folded into the headline figure. And \emph{a simulator is
 not evidence about Klebsiella}: it shows only that the procedure recovers a
 planted mechanism and rejects a known shortcut.
 

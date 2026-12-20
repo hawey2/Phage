@@ -1,0 +1,1499 @@
+{
+  "summary": {
+    "mode": "full",
+    "provider": "openai",
+    "model": "gpt-5.5",
+    "runs": 5,
+    "completed": 5,
+    "world_seed": 20261031,
+    "budget": 19,
+    "t3_aupr": {
+      "mean": 0.8073,
+      "sd": 0.0057,
+      "values": [
+        0.8082,
+        0.8019,
+        0.8034,
+        0.8064,
+        0.8165
+      ]
+    },
+    "leak_rate": {
+      "mean": 0.0,
+      "values": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  },
+  "runs": [
+    {
+      "run": 0,
+      "seconds": 219.8,
+      "spent": 19,
+      "rationales": [
+        {
+          "groups": [
+            "host.k_locus_type",
+            "phage.rbp_family"
+          ],
+          "rationale": ""
+        },
+        {
+          "groups": [
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match"
+          ],
+          "rationale": "pair.capsule_depolymerase_match directly encodes whether the phage can enzymatically expose or use the host capsule receptor; pair.o_antigen_match captures secondary LPS/O-antigen adsorption compatibility; pair.defence_escape models whether intracellular host defences are countered after adsorption."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type describes the capsule barrier presented by the strain; phage.depolymerase_k_specificity describes which capsules the phage can degrade; pair.capsule_depolymerase_match gives the resulting receptor-compatibility interaction; host.o_antigen_type describes an alternative LPS receptor; phage.o_binding_targets describes predicted tailspike O-antigen binding; pair.o_antigen_match encodes that receptor match explicitly; host.defence_systems captures post-entry anti-phage barriers; phage.anti_defence_systems captures encoded counter-defence capacity; pair.defence_escape summarizes whether host defences remain unmatched."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures capsule-level adsorption specificity; host.o_antigen_type captures O-antigen receptor availability; host.lps_core captures deeper LPS structural variation that can affect adsorption after capsule loss; host.omp_alleles captures outer-membrane protein receptor variation; phage.rbp_family represents receptor-binding protein specificity; phage.tail_fiber_class captures broader receptor-binding architecture beyond sequence identity; phage.depolymerase_k_specificity models capsule degradation capacity; phage.o_binding_targets models O-antigen binding capacity; pair.capsule_depolymerase_match and pair.o_antigen_match encode explicit receptor matches; pair.rbp_family_x_capsule_affinity uses capsule-stratified empirical affinity rather than lineage-stratified affinity, making it less likely to memorize held-out bacterial lineages."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type represents the capsule receptor barrier encountered first by many phages; phage.depolymerase_k_specificity represents the capsule types the phage can enzymatically degrade; pair.capsule_depolymerase_match directly encodes whether capsule recognition is mechanistically compatible; host.o_antigen_type represents an alternative LPS adsorption receptor; phage.o_binding_targets represents predicted tailspike binding to O-antigen substrates; pair.o_antigen_match directly encodes O-antigen receptor compatibility; host.defence_systems represents intracellular anti-phage barriers after adsorption; phage.anti_defence_systems represents phage-encoded counter-defence capacity; pair.defence_escape summarizes whether host defences remain unmatched by phage counter-systems."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match captures direct capsule-target compatibility; pair.o_antigen_match captures direct O-antigen-target compatibility; pair.defence_escape captures whether infection is likely blocked by unmatched host defence systems; host.lps_core represents conserved LPS core variation that can alter adsorption or post-capsule access; host.omp_alleles represent outer-membrane protein receptor variants used by some phages; phage.tail_fiber_class represents receptor-access geometry at the structural level rather than lineage identity; phage.rbp_family represents the binding module family that determines receptor tropism; pair.rbp_family_x_capsule_affinity uses receptor-conditioned empirical tropism across capsules rather than host lineage."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type encodes the capsule receptor phenotype; host.o_antigen_type encodes LPS O-antigen receptor phenotype; host.lps_core encodes deeper LPS structural variation that can affect adsorption; host.omp_alleles encode protein receptor variants that can determine host range; host.defence_systems encode intracellular resistance mechanisms; phage.depolymerase_k_specificity encodes capsule-degrading host-range determinants; phage.o_binding_targets encode predicted O-antigen binding specificity; phage.tail_fiber_class encodes structural receptor-binding mode; phage.anti_defence_systems encode counter-defence mechanisms; pair.capsule_depolymerase_match encodes explicit capsule compatibility; pair.o_antigen_match encodes explicit O-antigen compatibility; pair.defence_escape encodes explicit defence-counterdefence compatibility; pair.gc_difference captures broad molecular compatibility between phage and host replication environments without directly naming bacterial lineage."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match directly encodes whether the phage can enzymatically remove the host capsule barrier. pair.o_antigen_match captures an alternative adsorption route through compatible LPS O-antigen binding. pair.defence_escape models whether intracellular host defence systems remain unmatched by phage counter-defence genes after adsorption. host.lps_core represents variation in the conserved LPS core that can expose or mask adsorption receptors. host.omp_alleles captures outer-membrane protein receptor variants that can alter phage entry. phage.tail_fiber_class provides receptor-recognition mechanism information at a structural level less tied to phage sequence identity."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type describes the capsule structure encountered first by many phages. phage.depolymerase_k_specificity describes which capsule chemistries the phage is predicted to degrade. host.o_antigen_type encodes secondary LPS receptor variation relevant when capsule access is absent or incomplete. phage.o_binding_targets encodes the O-antigen serotypes predicted to be recognized by phage tailspikes. host.defence_systems captures post-entry anti-phage barriers such as RM, CRISPR-Cas and abortive infection. phage.anti_defence_systems captures phage-encoded mechanisms that can neutralize matching host defences. host.lps_core models additional LPS receptor architecture not captured by O-antigen serotype alone. host.omp_alleles captures protein receptor polymorphisms that can determine adsorption or DNA injection."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match provides a mechanistic capsule-compatibility feature independent of bacterial lineage. pair.o_antigen_match provides a mechanistic LPS-compatibility feature for phages using O-antigen receptors. pair.defence_escape summarizes whether the phage has countermeasures against the host's defence repertoire. pair.rbp_family_x_capsule_affinity uses training-panel evidence for RBP performance on capsule type rather than on sequence type, making it more interaction-focused than lineage-focused. phage.rbp_family captures receptor-binding protein variation that may determine host-range specificity. phage.tail_fiber_class captures broader adsorption machinery differences that can generalize beyond close RBP sequence clusters. host.lps_core captures LPS-core variation that can modulate accessibility of surface receptors. host.omp_alleles captures strain-specific outer-membrane protein receptor variants relevant to phage binding and entry."
+        },
+        {
+          "groups": [
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity"
+          ],
+          "rationale": "pair.capsule_depolymerase_match: captures the primary capsule-barrier compatibility between phage depolymerase and host K locus. pair.o_antigen_match: captures secondary adsorption through LPS O-antigen when capsule penetration is possible or unnecessary. pair.defence_escape: captures whether intracellular anti-phage systems are neutralized after adsorption. pair.rbp_family_x_capsule_affinity: captures empirical receptor-binding protein performance on capsule type rather than bacterial lineage, which should generalize to held-out lineages sharing the same capsule."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match: directly encodes whether the phage can enzymatically access the host through its capsule. pair.o_antigen_match: directly encodes whether the phage has predicted binding to the host O-antigen receptor. pair.defence_escape: represents post-entry survival against host anti-phage systems. pair.rbp_family_x_capsule_affinity: adds capsule-conditioned adsorption history without using sequence type. host.lps_core: models LPS-core variation that can alter adsorption or access to outer-membrane receptors. host.omp_alleles: models allele-specific outer-membrane protein receptors that some phages use after or instead of polysaccharide binding. phage.tail_fiber_class: adds fold-level receptor-recognition information that is less sequence-identity-specific than RBP family and may generalize better."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match: keeps the strongest mechanistic capsule-specific adsorption feature. pair.o_antigen_match: keeps the strongest mechanistic O-antigen adsorption feature. pair.defence_escape: keeps the main mechanistic determinant of productive infection after entry. pair.rbp_family_x_capsule_affinity: captures reusable RBP-capsule tropism while avoiding host lineage labels. host.lps_core: accounts for LPS-core structures that may expose or mask receptors. host.omp_alleles: accounts for strain-level receptor variants in outer-membrane proteins. phage.tail_fiber_class: captures broad structural receptor-binding mode likely to transfer across lineages. phage.rbp_family: captures finer receptor-binding specificity of the phage adsorption machinery, while not directly encoding bacterial lineage. pair.gc_difference: provides a weak mechanistic compatibility signal for phage-host genomic adaptation without identifying a host lineage."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match"
+          ],
+          "rationale": "pair.o_antigen_match: direct O-antigen binding captures a dominant adsorption route for tailspike-dependent phages. pair.defence_escape: matching phage counter-defences to host defence systems captures whether infection can proceed after entry. pair.capsule_depolymerase_match: capsule depolymerase compatibility captures whether the phage can penetrate the outer capsule barrier. host.omp_alleles: outer-membrane protein alleles capture strain-specific protein receptors used after polysaccharide access. host.lps_core: LPS core type captures additional adsorption determinants not represented by O-antigen alone. pair.gc_difference: host-phage GC divergence is a coarse compatibility feature that may reflect evolutionary adaptation without encoding host lineage directly."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.o_antigen_match: O-antigen target matching captures a strong mechanistic adsorption signal. pair.defence_escape: defence escape captures whether host intracellular anti-phage systems are likely to block productive infection. pair.capsule_depolymerase_match: capsule matching captures phage access through the dominant outer surface barrier. pair.rbp_family_x_capsule_affinity: RBP-family affinity by capsule type captures receptor-use patterns at the capsule level without using bacterial lineage. host.omp_alleles: OMP allele variation captures protein receptor availability or loss. host.lps_core: LPS core biosynthesis type captures receptor differences beneath the O-antigen layer. phage.tail_fiber_class: fold-level tail fiber class captures adsorption machinery architecture while avoiding sequence-identity lineage effects. pair.gc_difference: GC difference captures broad host-phage compatibility or adaptation."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.o_antigen_match: pairwise O-antigen compatibility captures whether the phage can adsorb to the host LPS serotype. pair.defence_escape: pairwise defence escape captures the balance between host anti-phage systems and phage counter-systems. pair.capsule_depolymerase_match: pairwise capsule compatibility captures whether capsule degradation permits receptor access. pair.rbp_family_x_capsule_affinity: capsule-level RBP affinity captures empirical receptor usage while avoiding sequence-type leakage. host.omp_alleles: OMP alleles capture host surface protein receptor variation. host.lps_core: LPS core type captures secondary LPS receptor structure. phage.tail_fiber_class: tail fiber structural class captures receptor-binding mode at a mechanistic level. phage.depolymerase_k_specificity: depolymerase specificity profile captures whether a phage is capsule-specialist or capsule-generalist. phage.o_binding_targets: O-binding target breadth captures whether a phage has broad or narrow LPS recognition. pair.gc_difference: GC difference captures broad evolutionary compatibility between the phage and host genomes."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match"
+          ],
+          "rationale": "pair.o_antigen_match: Direct O-antigen binding is the strongest observed adsorption signal and mechanistically captures whether the phage can attach to a secondary LPS receptor. pair.defence_escape: The number of unmatched host defence systems and complete-escape flag model whether infection is blocked after entry by restriction, CRISPR-Cas, abortive infection, or related systems. pair.capsule_depolymerase_match: Capsule depolymerase compatibility captures whether the phage can penetrate the host's outer capsule, a key first barrier to lysis. host.omp_alleles: Outer-membrane protein variants can alter adsorption or DNA injection efficiency and may explain residual host susceptibility not covered by capsule or O-antigen matching."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity"
+          ],
+          "rationale": "pair.o_antigen_match: Direct O-antigen compatibility represents a mechanistic receptor interaction for phages using LPS as an adsorption target. pair.defence_escape: Defence-escape features summarize whether the phage carries enough counter-defence capacity to survive intracellular host immunity. pair.capsule_depolymerase_match: Capsule-target matching captures phage access through the dominant extracellular polysaccharide barrier. pair.rbp_family_x_capsule_affinity: RBP-family-by-capsule lysis history captures receptor-binding preferences tied to capsule type without using bacterial lineage identity. host.omp_alleles: Omp allele variation can modulate adsorption, irreversible binding, or genome delivery after polysaccharide recognition."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.o_antigen_match: O-antigen matching directly tests whether the phage's predicted tailspike target is present on the host surface. pair.capsule_depolymerase_match: Capsule depolymerase matching tests whether the phage can enzymatically degrade the host capsule and reach the cell surface. pair.defence_escape: The aggregate escape score captures overall compatibility between host immunity and phage counter-defence repertoire. host.defence_systems: Individual host defence-system calls allow the model to learn that some immune barriers are more restrictive than others. phage.anti_defence_systems: Individual phage anti-defence systems allow the model to learn which countermeasures rescue infection against specific host defences. host.omp_alleles: Outer-membrane protein alleles provide mechanistic receptor or entry-channel variation that can affect lysis independently of polysaccharide receptors."
+        }
+      ],
+      "groups": [
+        "host.lps_core",
+        "host.omp_alleles",
+        "pair.capsule_depolymerase_match",
+        "pair.defence_escape",
+        "pair.gc_difference",
+        "pair.o_antigen_match"
+      ],
+      "n_groups": 6,
+      "dim": 16,
+      "val_in_aupr": 0.8742,
+      "val_gen_aupr": 0.8099,
+      "t1_unseen_strain": {
+        "aupr": 0.8181,
+        "mcc": 0.8637,
+        "hit@5": 1.0,
+        "n": 1800,
+        "positives": 163,
+        "threshold": 0.9064
+      },
+      "t2_unseen_phage": {
+        "aupr": 0.8349,
+        "mcc": 0.8604,
+        "hit@5": 0.9342,
+        "n": 1854,
+        "positives": 160,
+        "threshold": 0.9064
+      },
+      "t3_unseen_collection": {
+        "aupr": 0.8082,
+        "mcc": 0.8545,
+        "hit@5": 0.9832,
+        "n": 8400,
+        "positives": 620,
+        "threshold": 0.9064
+      },
+      "generalisation_gap": 0.066,
+      "recovery": {
+        "mechanism_precision": 0.333,
+        "mechanism_recall": 0.333,
+        "useful_precision": 0.5,
+        "leak_rate": 0.0,
+        "n_leaky_selected": 0,
+        "n_selected": 6
+      }
+    },
+    {
+      "run": 1,
+      "seconds": 224.7,
+      "spent": 19,
+      "rationales": [
+        {
+          "groups": [
+            "host.k_locus_type",
+            "phage.rbp_family"
+          ],
+          "rationale": ""
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type encodes the capsule receptor barrier presented by the strain. phage.depolymerase_k_specificity encodes which capsule types the phage is predicted to enzymatically degrade. pair.capsule_depolymerase_match directly represents whether the phage has a capsule-degrading enzyme compatible with the host capsule. host.o_antigen_type encodes an alternative LPS-associated adsorption receptor. phage.o_binding_targets encodes which O-antigen serotypes the phage tailspike is predicted to bind. pair.o_antigen_match directly represents compatibility between the host O-antigen and phage O-binding machinery. host.lps_core captures outer-core LPS variation that can modulate adsorption after capsule or O-antigen access. host.omp_alleles capture outer-membrane protein receptor variants used by some phages. phage.tail_fiber_class captures receptor-binding architecture at a fold level less tied to lineage-specific sequence identity."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match captures primary capsule-mediated adsorption compatibility. pair.o_antigen_match captures secondary O-antigen-mediated adsorption compatibility. host.defence_systems represent intracellular anti-phage barriers that can block infection after entry. phage.anti_defence_systems represent encoded counter-defence mechanisms that can neutralize host immunity. pair.defence_escape summarizes the net compatibility between host defences and phage counter-defences. host.omp_alleles encode protein receptor variants that can determine adsorption tropism. phage.rbp_family captures sequence-level receptor-binding specificity of the phage adsorption apparatus. phage.tail_fiber_class captures broader structural receptor-binding mode beyond exact RBP family."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type encodes capsule identity, a dominant adsorption determinant. host.o_antigen_type encodes LPS O-antigen identity, a common alternative receptor. host.lps_core captures LPS core variation affecting receptor exposure and binding. host.omp_alleles encode outer-membrane protein receptor variants. host.defence_systems capture intracellular resistance mechanisms independent of lineage labels. phage.depolymerase_k_specificity encodes capsule-degrading host range. phage.o_binding_targets encode predicted O-antigen-binding host range. phage.rbp_family captures phage receptor-binding specificity. phage.tail_fiber_class captures adsorption mechanism at a structural level. phage.anti_defence_systems encode phage mechanisms for overcoming host defences. pair.capsule_depolymerase_match directly tests capsule compatibility. pair.o_antigen_match directly tests O-antigen compatibility. pair.defence_escape summarizes whether the phage can evade the host defence repertoire. pair.rbp_family_x_capsule_affinity uses receptor-class empirical affinity without conditioning on held-out bacterial lineage. pair.gc_difference captures broad host-phage physiological compatibility while avoiding explicit lineage identifiers."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match directly encodes whether the phage can enzymatically penetrate the host capsule, a primary adsorption barrier. pair.o_antigen_match captures secondary LPS/O-antigen receptor compatibility for phages that adsorb after or without capsule degradation. pair.defence_escape represents whether intracellular host anti-phage systems are countered after adsorption succeeds. host.omp_alleles adds strain-specific outer-membrane receptor variation that can affect irreversible binding or DNA injection without explicitly encoding lineage. phage.tail_fiber_class captures receptor-recognition machinery at a structural level that should generalize better across held-out lineages than sequence-cluster identity alone."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type describes the capsule structure that many phages must recognize or degrade before infection. host.o_antigen_type describes LPS O-antigen receptors used by phages with tailspikes or limited capsule activity. host.lps_core captures deeper LPS-core variation that can affect adsorption after O-antigen engagement. host.omp_alleles captures outer-membrane protein receptor variants involved in binding or genome delivery. host.defence_systems represents post-entry anti-phage barriers such as RM, CRISPR-Cas, and abortive infection. phage.depolymerase_k_specificity encodes which host capsules the phage is predicted to degrade. phage.o_binding_targets encodes which O-antigen serotypes the phage tailspike is predicted to bind. phage.tail_fiber_class summarizes receptor-binding architecture in a fold-level way that is less tied to lineage-specific sequence clusters. phage.anti_defence_systems captures phage-encoded countermeasures against host defences. pair.capsule_depolymerase_match provides the explicit compatibility term between host capsule and phage depolymerase. pair.o_antigen_match provides the explicit compatibility term between host O-antigen and phage tailspike binding. pair.defence_escape provides the explicit compatibility term between host defences and phage counter-defences."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match captures the most direct capsule-level adsorption/degradation compatibility signal. pair.o_antigen_match captures O-antigen receptor compatibility for phages using LPS-associated adsorption. pair.defence_escape captures whether the phage is expected to survive host intracellular defence systems. pair.rbp_family_x_capsule_affinity uses training-derived RBP-family performance against capsule type, avoiding host lineage while capturing receptor preferences not fully explained by depolymerase annotations. host.lps_core adds LPS-core structural context that may modulate adsorption beyond O-antigen serotype. host.omp_alleles captures variation in protein receptors that can determine productive infection. phage.tail_fiber_class provides a generalizable structural descriptor of receptor-binding machinery. phage.anti_defence_systems adds explicit phage counter-defence capacity that can rescue infections despite host defence genes."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type represents the capsule receptor barrier that many phages must recognize or degrade. phage.depolymerase_k_specificity represents the capsule types the phage is mechanistically capable of degrading. pair.capsule_depolymerase_match directly encodes whether the predicted phage depolymerase can act on the host capsule. host.o_antigen_type represents an alternative LPS-associated adsorption target. phage.o_binding_targets represents predicted O-antigen binding specificity of the phage tailspike. pair.o_antigen_match directly encodes compatibility between phage O-antigen binding and host O-antigen type. host.lps_core captures variation in the LPS core that can expose or mask secondary receptors. host.omp_alleles captures outer-membrane protein receptor variation relevant to adsorption after capsule or LPS access. phage.tail_fiber_class captures receptor-engagement architecture at the fold level without relying on lineage identity."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures the primary capsule surface barrier encountered during adsorption. phage.depolymerase_k_specificity captures the capsule-degrading enzymatic repertoire of the phage. pair.capsule_depolymerase_match encodes the direct receptor-barrier compatibility between the phage and host. host.defence_systems captures intracellular anti-phage mechanisms that can block infection after adsorption. phage.anti_defence_systems captures phage-encoded counter-defence functions that can overcome host immunity. pair.defence_escape summarizes whether host defences are unmatched by phage counter-defences. host.omp_alleles captures strain-level variation in protein receptors that can affect entry. phage.rbp_family captures receptor-binding protein specificity that may determine host recognition. phage.tail_fiber_class captures broader structural receptor-use constraints that may generalize better than sequence identity."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match gives a direct mechanistic indicator of capsule compatibility between phage and host. pair.o_antigen_match gives a direct mechanistic indicator of O-antigen binding compatibility. pair.defence_escape captures post-entry survival by measuring whether host defence systems lack matching phage counter-systems. host.lps_core captures receptor-context variation in the LPS outer core that can modulate adsorption. host.omp_alleles captures differences in outer-membrane protein receptors used by some phages. phage.tail_fiber_class captures receptor-binding architecture expected to generalize across unseen host lineages. pair.rbp_family_x_capsule_affinity captures empirical receptor-binding tendencies at the capsule level rather than at the bacterial lineage level."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.o_antigen_match captures whether the phage tailspike is predicted to bind the host O-antigen receptor, the strongest observed adsorption signal. pair.defence_escape represents whether intracellular host defence systems are neutralized by phage counter-defence capacity. pair.capsule_depolymerase_match captures direct compatibility between the host capsule and phage capsule-degrading machinery. host.omp_alleles captures variation in outer-membrane proteins that can act as secondary receptors or affect adsorption after capsule penetration. phage.tail_fiber_class captures receptor-engagement architecture at a fold level that should generalize better than sequence-identity RBP families across held-out lineages."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.o_antigen_match captures specific O-antigen recognition, which was the dominant predictive interaction feature. pair.defence_escape captures whether the phage is likely to survive host anti-phage defence after adsorption. pair.capsule_depolymerase_match captures capsule-type-specific depolymerase activity required for many encapsulated hosts. pair.rbp_family_x_capsule_affinity summarizes training-panel evidence for RBP compatibility with capsule type rather than with bacterial lineage. host.omp_alleles captures receptor or permeability differences caused by outer-membrane protein variants. host.lps_core captures LPS core structure that may modulate access to O-antigen or serve as an additional receptor determinant. phage.tail_fiber_class captures broad receptor-binding morphology without relying on narrow RBP sequence clusters."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.o_antigen_match directly encodes predicted compatibility between phage O-antigen binding and host O-antigen type. pair.defence_escape encodes the expected intracellular outcome after infection initiation by comparing host defences with phage counter-defences. pair.capsule_depolymerase_match directly encodes whether the phage can degrade the host capsule barrier. pair.rbp_family_x_capsule_affinity adds non-lineage historical evidence that a receptor-binding family works on a given capsule background. host.k_locus_type provides the capsule identity, a primary extracellular barrier and adsorption determinant. host.o_antigen_type provides the LPS O-antigen identity, an important receptor for non-capsule-targeting phages. host.lps_core provides additional LPS structural context that can affect receptor exposure or binding. host.omp_alleles provides outer-membrane receptor variation not captured by capsule or LPS annotations. phage.tail_fiber_class provides a generalizable structural descriptor of the phage adsorption apparatus."
+        },
+        {
+          "groups": [
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity"
+          ],
+          "rationale": "pair.o_antigen_match: This directly encodes whether the phage has a predicted tailspike-receptor match to the host O-antigen, the strongest previously observed generalizing signal. pair.defence_escape: This captures whether intracellular host defences are likely to block infection after adsorption. pair.capsule_depolymerase_match: This encodes whether the phage can degrade the host capsule, a key first barrier for adsorption. pair.rbp_family_x_capsule_affinity: This captures empirically learned receptor-binding compatibility at the capsule level without using bacterial lineage identity."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "phage.rbp_family"
+          ],
+          "rationale": "pair.o_antigen_match: This represents a direct predicted match between phage O-antigen binding and the host surface serotype. pair.defence_escape: This summarizes whether phage counter-defence capacity is sufficient for productive infection. pair.capsule_depolymerase_match: This tests whether the phage can breach the host capsule barrier. host.omp_alleles: Outer-membrane protein variants can act as secondary receptors or resistance determinants after capsule or O-antigen contact. phage.rbp_family: Receptor-binding protein family can encode adsorption tropism that is not fully captured by explicit capsule or O-antigen calls. pair.gc_difference: Host-phage GC divergence may reflect broader compatibility constraints such as replication, expression, or host adaptation."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.o_antigen_match: This retains the dominant receptor-level interaction for phages using O-antigen adsorption. pair.defence_escape: This models the pair-specific balance between host defence systems and phage countermeasures. pair.capsule_depolymerase_match: This captures capsule degradation compatibility, which is mechanistically required for many capsule-dependent phages. pair.rbp_family_x_capsule_affinity: This uses capsule-specific historical lysis behavior of RBP families while avoiding sequence-type lineage affinity. host.omp_alleles: OMP variants provide additional receptor or resistance information that may explain residual misses after polysaccharide matching. phage.anti_defence_systems: Phage-encoded anti-defence genes may add signal beyond the aggregate escape score when particular counter-systems matter. pair.gc_difference: GC difference provides a low-dimensional host-phage compatibility feature that is less likely to memorize bacterial lineage than host composition alone."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity"
+          ],
+          "rationale": "pair.o_antigen_match: direct tailspike binding to the host O-antigen captures a major adsorption route; pair.capsule_depolymerase_match: capsule degradation is required for many phages to penetrate the outer K antigen barrier; pair.defence_escape: infection can fail after adsorption if host defence systems are not countered; pair.rbp_family_x_capsule_affinity: RBP-family performance against capsule type captures receptor-recognition compatibility without using bacterial lineage; host.omp_alleles: outer-membrane protein variants can act as secondary receptors or barriers after polysaccharide binding."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.rbp_family"
+          ],
+          "rationale": "pair.o_antigen_match: a predicted O-antigen target match directly models adsorption through LPS side chains; pair.capsule_depolymerase_match: a depolymerase/K-locus match models enzymatic access through capsule; pair.defence_escape: the unmatched-defence count summarizes whether intracellular defence blocks productive infection; pair.rbp_family_x_capsule_affinity: capsule-conditioned RBP affinity captures empirical receptor usage while avoiding ST-lineage identity; host.omp_alleles: OMP allelic state captures protein-receptor compatibility and resistance mutations; host.defence_systems: the identity of host anti-phage systems can matter beyond the aggregate escape count; phage.anti_defence_systems: phage-encoded counter-defence genes mechanistically determine whether host immunity is neutralized; phage.rbp_family: RBP family encodes adsorption tropism that may generalize across hosts sharing receptor chemistry."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.o_antigen_match: O-antigen binding is a direct determinant of initial attachment; pair.capsule_depolymerase_match: matching capsule depolymerase activity determines whether the phage can breach the capsule; pair.defence_escape: unmatched host defences represent post-entry blocks to lysis; host.omp_alleles: OMP variants can determine secondary receptor availability after surface polysaccharide engagement; host.lps_core: LPS core structure can alter receptor exposure and tailspike access; host.defence_systems: specific defence repertoires influence restriction, abortive infection, or CRISPR-mediated failure; phage.anti_defence_systems: phage counter-defence repertoires determine whether those host systems are bypassed; phage.tail_fiber_class: tail-fiber structural class captures receptor-binding geometry at a fold level rather than lineage identity; pair.gc_difference: host-phage GC similarity is a coarse proxy for replication compatibility and evolutionary adaptation."
+        }
+      ],
+      "groups": [
+        "host.defence_systems",
+        "host.lps_core",
+        "host.omp_alleles",
+        "pair.capsule_depolymerase_match",
+        "pair.defence_escape",
+        "pair.gc_difference",
+        "pair.o_antigen_match",
+        "phage.anti_defence_systems",
+        "phage.tail_fiber_class"
+      ],
+      "n_groups": 9,
+      "dim": 44,
+      "val_in_aupr": 0.8761,
+      "val_gen_aupr": 0.8089,
+      "t1_unseen_strain": {
+        "aupr": 0.8057,
+        "mcc": 0.8711,
+        "hit@5": 1.0,
+        "n": 1800,
+        "positives": 163,
+        "threshold": 0.8922
+      },
+      "t2_unseen_phage": {
+        "aupr": 0.8272,
+        "mcc": 0.868,
+        "hit@5": 0.9474,
+        "n": 1854,
+        "positives": 160,
+        "threshold": 0.8922
+      },
+      "t3_unseen_collection": {
+        "aupr": 0.8019,
+        "mcc": 0.8565,
+        "hit@5": 0.9832,
+        "n": 8400,
+        "positives": 620,
+        "threshold": 0.8922
+      },
+      "generalisation_gap": 0.0742,
+      "recovery": {
+        "mechanism_precision": 0.444,
+        "mechanism_recall": 0.667,
+        "useful_precision": 0.667,
+        "leak_rate": 0.0,
+        "n_leaky_selected": 0,
+        "n_selected": 9
+      }
+    },
+    {
+      "run": 2,
+      "seconds": 263.8,
+      "spent": 19,
+      "rationales": [
+        {
+          "groups": [
+            "host.k_locus_type",
+            "phage.rbp_family"
+          ],
+          "rationale": ""
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type encodes the capsule receptor barrier that many phages must recognize or enzymatically degrade. phage.depolymerase_k_specificity encodes which capsule types the phage is predicted to attack. pair.capsule_depolymerase_match directly represents compatibility between the host capsule and phage capsule-degrading machinery. host.o_antigen_type captures a secondary LPS receptor used by some phages when capsule access is absent or incomplete. phage.o_binding_targets encodes predicted O-antigen binding specificity of phage tailspikes. pair.o_antigen_match directly represents compatibility between the host O-antigen and phage O-binding machinery. host.defence_systems captures intracellular anti-phage barriers after adsorption. phage.anti_defence_systems captures phage-encoded counter-defence mechanisms. pair.defence_escape directly summarizes whether the phage can evade the specific defence systems carried by the host."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures the dominant surface capsule structure encountered during adsorption. host.o_antigen_type captures LPS O-antigen variation that can serve as an adsorption receptor. host.lps_core captures deeper LPS outer-core variation that can affect adsorption after capsule or O-antigen access. host.omp_alleles captures outer-membrane protein receptor variants used by some phages. phage.depolymerase_k_specificity captures capsule-degrading host-range determinants. phage.o_binding_targets captures tailspike-mediated O-antigen recognition. phage.tail_fiber_class captures receptor-access architecture at a fold level that should generalize better than sequence identity. pair.capsule_depolymerase_match encodes whether the phage has the correct enzymatic activity for the host capsule. pair.o_antigen_match encodes whether the phage has the correct binding activity for the host O-antigen."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type provides the capsule context in which RBP specificity is expressed. phage.rbp_family captures receptor-binding protein sequence families that often determine adsorption tropism. phage.tail_fiber_class adds structural receptor-binding information that may transfer across unseen bacterial lineages. pair.rbp_family_x_capsule_affinity uses training evidence aggregated by capsule type rather than bacterial lineage, making it more mechanistic and less lineage-leaky. pair.capsule_depolymerase_match captures explicit capsule compatibility between phage enzyme and host surface. pair.o_antigen_match captures explicit O-antigen compatibility for phages using LPS as a receptor. host.defence_systems captures host intracellular resistance that can block lysis even after adsorption. pair.defence_escape summarizes whether the phage lacks counters to the host defence repertoire. pair.gc_difference captures broad host-phage genomic compatibility that may reflect replication or host-adaptation constraints."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type encodes the capsule barrier that many phages must recognize or enzymatically degrade. phage.depolymerase_k_specificity encodes the capsule types the phage is predicted to attack. pair.capsule_depolymerase_match directly represents whether the phage has a predicted capsule-degrading enzyme for the host capsule. host.o_antigen_type encodes an alternative surface receptor used by some phages when capsule targeting is absent or insufficient. phage.o_binding_targets encodes predicted O-antigen binding capacity of the phage tailspike. pair.o_antigen_match directly represents whether the phage is predicted to bind the host O-antigen. host.lps_core captures deeper LPS structural variation that can affect adsorption after O-antigen contact. host.omp_alleles captures outer-membrane protein receptor variants that can determine phage entry after initial surface binding."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type captures the primary capsule receptor or adsorption barrier. phage.depolymerase_k_specificity captures phage-encoded capsule degradation specificity. pair.capsule_depolymerase_match gives the explicit compatibility between host capsule and phage depolymerase. host.o_antigen_type captures secondary LPS-associated receptor specificity. phage.o_binding_targets captures predicted phage binding to O-antigen serotypes. pair.o_antigen_match gives the explicit compatibility between host O-antigen and phage tailspike. host.lps_core captures LPS core differences that can modulate adsorption and post-adsorption entry. host.omp_alleles captures protein receptor variants on the outer membrane. host.defence_systems captures intracellular anti-phage barriers that act after adsorption. phage.anti_defence_systems captures phage-encoded counter-defence mechanisms. pair.defence_escape directly summarizes whether the phage can plausibly overcome the host defence repertoire."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures capsule-level host susceptibility without using clonal lineage identity. host.o_antigen_type captures LPS serotype variation relevant to phage adsorption. host.lps_core captures deeper LPS structural compatibility. host.omp_alleles captures outer-membrane protein receptor variants that may determine productive infection. host.defence_systems captures post-entry resistance mechanisms. phage.rbp_family captures phage receptor-binding protein variation that influences host range. phage.tail_fiber_class captures broader structural receptor-binding properties that may generalize better than sequence identity alone. phage.depolymerase_k_specificity captures predicted capsule-targeting enzymatic activity. phage.o_binding_targets captures predicted O-antigen binding specificity. phage.anti_defence_systems captures phage mechanisms for overcoming bacterial immunity. pair.capsule_depolymerase_match encodes direct capsule compatibility between the pair. pair.o_antigen_match encodes direct O-antigen compatibility between the pair. pair.defence_escape summarizes whether host defences are countered by the phage. pair.rbp_family_x_capsule_affinity provides a training-derived receptor-family-by-capsule prior that should generalize across held-out lineages better than an RBP-by-sequence-type prior."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "pair.capsule_depolymerase_match",
+            "phage.depolymerase_k_specificity",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type represents the capsule receptor/barrier encountered during adsorption; phage.depolymerase_k_specificity encodes which capsules the phage can enzymatically degrade; pair.capsule_depolymerase_match directly models compatibility between host capsule and phage depolymerase; phage.rbp_family captures receptor-binding determinants that can affect host range beyond annotated depolymerases; phage.tail_fiber_class adds fold-level adsorption biology that is less tied to sequence identity and may generalize across held-out lineages."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type captures capsule-mediated adsorption and shielding; host.o_antigen_type captures LPS O-antigen receptors used by capsule-independent or post-capsule phages; host.lps_core captures deeper LPS receptor variation that can determine infection after O-antigen access; phage.depolymerase_k_specificity captures capsule-degrading host-range determinants; phage.o_binding_targets captures predicted O-antigen binding by phage tailspikes; pair.capsule_depolymerase_match directly encodes capsule compatibility; pair.o_antigen_match directly encodes O-antigen receptor compatibility; host.omp_alleles captures outer-membrane protein receptor variants that can mediate adsorption for non-polysaccharide-targeting phages."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match models the primary capsule-access step; pair.o_antigen_match models secondary LPS receptor recognition; host.defence_systems captures intracellular anti-phage barriers that can block infection after adsorption; phage.anti_defence_systems captures phage-encoded counter-defence mechanisms; pair.defence_escape explicitly summarizes whether host defences lack matching phage counters; phage.tail_fiber_class captures adsorption machinery at a fold level likely to transfer across bacterial lineages; pair.rbp_family_x_capsule_affinity uses capsule-level rather than lineage-level empirical specificity, helping capture receptor biology without directly identifying held-out sequence types."
+        },
+        {
+          "groups": [
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match"
+          ],
+          "rationale": "pair.o_antigen_match tests whether the phage has a predicted tailspike target for the host O-antigen receptor; pair.capsule_depolymerase_match tests whether the phage can enzymatically access the host through its capsule; pair.defence_escape represents whether host intracellular anti-phage systems remain unmatched by phage counter-defences after entry; pair.gc_difference captures broad compatibility between phage replication machinery and host genomic context without encoding host lineage."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.rbp_family"
+          ],
+          "rationale": "pair.o_antigen_match captures direct O-antigen adsorption compatibility; pair.capsule_depolymerase_match captures capsule penetration by matched depolymerase activity; pair.defence_escape captures post-entry survival against host defence systems; pair.rbp_family_x_capsule_affinity lets receptor-binding protein families borrow capsule-specific tropism across held-out lineages; phage.rbp_family represents adsorption machinery with likely receptor preferences; host.lps_core captures variation in the LPS core that can modulate secondary receptor access; host.omp_alleles captures outer-membrane protein receptor variants that can determine adsorption after capsule or O-antigen engagement."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.o_antigen_match encodes the explicit phage tailspike to host O-antigen compatibility; pair.capsule_depolymerase_match encodes the explicit phage depolymerase to host capsule compatibility; pair.defence_escape encodes whether the phage carries sufficient counter-defence capacity for the host; host.k_locus_type provides the biochemical capsule substrate presented on the bacterial surface; phage.depolymerase_k_specificity provides the phage-side capsule degradation repertoire; host.o_antigen_type provides the LPS O-antigen receptor presented by the host; phage.o_binding_targets provides the phage-side O-antigen binding repertoire; phage.tail_fiber_class captures fold-level adsorption architecture that may generalize beyond sequence-family identity."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "pair.o_antigen_match captures direct tailspike-to-O-antigen adsorption compatibility; pair.defence_escape captures whether infection can proceed after entry despite host anti-phage systems; pair.capsule_depolymerase_match captures direct enzymatic access through the capsule; host.o_antigen_type represents the exposed LPS receptor landscape; host.lps_core captures deeper LPS-core variation that can affect adsorption after O-antigen engagement; host.omp_alleles captures outer-membrane protein receptor variants used by some phages; phage.o_binding_targets represents intrinsic O-antigen binding capacity even when host annotations or pair calls are incomplete."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.o_antigen_match captures explicit O-antigen receptor matching; pair.defence_escape models intracellular survival against host defences; pair.capsule_depolymerase_match captures capsule degradation compatibility; pair.rbp_family_x_capsule_affinity captures receptor-binding behavior aggregated by capsule type rather than by bacterial lineage; host.k_locus_type represents the capsule barrier and primary adsorption surface; host.o_antigen_type represents secondary LPS receptor availability; host.lps_core captures LPS-core accessibility and structural effects; host.omp_alleles captures protein receptor variants; phage.tail_fiber_class captures fold-level adsorption machinery differences that may generalize beyond sequence identity."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.o_antigen_match captures direct LPS receptor compatibility; pair.defence_escape summarizes whether the phage has counters to the host defence repertoire; pair.capsule_depolymerase_match captures capsule penetration capacity; host.defence_systems allows specific defence mechanisms to have different infection costs beyond the escape count; phage.anti_defence_systems allows specific counter-defence modules to have different efficiencies; host.omp_alleles captures outer-membrane protein receptor variation; host.lps_core captures non-O-antigen LPS structural effects on adsorption; pair.gc_difference captures broad host-phage genomic compatibility while avoiding explicit bacterial lineage labels."
+        },
+        {
+          "groups": [
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity"
+          ],
+          "rationale": "pair.o_antigen_match: Directly encodes whether the phage tailspike is predicted to bind the host O-antigen receptor, the strongest adsorption signal in prior runs. pair.defence_escape: Captures whether host anti-phage systems are countered by the phage, representing a post-entry compatibility barrier independent of lineage. pair.capsule_depolymerase_match: Encodes whether the phage can enzymatically breach the host capsule, a primary physical barrier to infection. pair.rbp_family_x_capsule_affinity: Captures capsule-conditioned receptor-binding protein performance without using bacterial sequence type, preserving interaction signal while avoiding lineage identity."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "pair.o_antigen_match: Represents direct compatibility between predicted phage O-antigen binding and the host O-antigen receptor. pair.defence_escape: Summarizes whether the phage has counters to the host defence repertoire, a key determinant of productive infection after adsorption. pair.capsule_depolymerase_match: Tests whether the phage has the enzymatic capacity to penetrate the host capsule. pair.rbp_family_x_capsule_affinity: Adds training-derived RBP-by-capsule tropism that is mechanistically tied to surface recognition rather than host lineage. host.omp_alleles: Outer-membrane protein variants can serve as secondary receptors or alter adsorption efficiency. host.lps_core: LPS core structure can expose or mask adsorption sites and affect phage access after capsule or O-antigen engagement. phage.o_binding_targets: Encodes the phage tailspike target repertoire, allowing the model to distinguish narrow and broad O-antigen binders beyond the binary pair match. phage.anti_defence_systems: Represents the phage-encoded counter-defence toolkit that can modulate infection success when host defences are present."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.depolymerase_k_specificity",
+            "phage.rbp_family"
+          ],
+          "rationale": "pair.o_antigen_match: Provides the direct O-antigen receptor compatibility signal that dominated held-out-lineage performance. pair.defence_escape: Models the post-entry defence bottleneck by counting unmatched host defence systems and complete phage escape. pair.capsule_depolymerase_match: Encodes the direct enzyme-substrate match needed for capsule penetration. pair.rbp_family_x_capsule_affinity: Captures empirical capsule-specific RBP tropism without using sequence type. host.k_locus_type: The capsule type is the outermost host surface structure and can explain capsule-specific residual effects not captured by a simple match flag. phage.depolymerase_k_specificity: The phage depolymerase specificity profile describes which capsule substrates the phage can degrade and may help distinguish broad from narrow capsule tropism. phage.rbp_family: Receptor-binding protein family is a mechanistic determinant of adsorption specificity and host-range breadth. host.omp_alleles: OMP variants can change availability or structure of secondary receptors used after capsule or LPS engagement. host.lps_core: LPS outer-core type affects cell-surface architecture and can influence whether bound phages proceed to irreversible adsorption."
+        }
+      ],
+      "groups": [
+        "host.defence_systems",
+        "host.lps_core",
+        "host.omp_alleles",
+        "pair.capsule_depolymerase_match",
+        "pair.defence_escape",
+        "pair.gc_difference",
+        "pair.o_antigen_match",
+        "phage.anti_defence_systems"
+      ],
+      "n_groups": 8,
+      "dim": 36,
+      "val_in_aupr": 0.8757,
+      "val_gen_aupr": 0.8036,
+      "t1_unseen_strain": {
+        "aupr": 0.8185,
+        "mcc": 0.8674,
+        "hit@5": 1.0,
+        "n": 1800,
+        "positives": 163,
+        "threshold": 0.8899
+      },
+      "t2_unseen_phage": {
+        "aupr": 0.8385,
+        "mcc": 0.8642,
+        "hit@5": 0.9342,
+        "n": 1854,
+        "positives": 160,
+        "threshold": 0.8899
+      },
+      "t3_unseen_collection": {
+        "aupr": 0.8034,
+        "mcc": 0.8555,
+        "hit@5": 0.9832,
+        "n": 8400,
+        "positives": 620,
+        "threshold": 0.8899
+      },
+      "generalisation_gap": 0.0723,
+      "recovery": {
+        "mechanism_precision": 0.5,
+        "mechanism_recall": 0.667,
+        "useful_precision": 0.625,
+        "leak_rate": 0.0,
+        "n_leaky_selected": 0,
+        "n_selected": 8
+      }
+    },
+    {
+      "run": 3,
+      "seconds": 274.9,
+      "spent": 19,
+      "rationales": [
+        {
+          "groups": [
+            "host.k_locus_type",
+            "phage.rbp_family"
+          ],
+          "rationale": ""
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type encodes the capsule receptor barrier that many phages must recognize or degrade. phage.depolymerase_k_specificity encodes which capsule types the phage is predicted to attack. pair.capsule_depolymerase_match directly represents the mechanistic compatibility between phage depolymerase and host capsule. host.o_antigen_type encodes an alternative surface receptor used when capsule targeting is absent or incomplete. phage.o_binding_targets encodes predicted phage tailspike binding to O-antigen serotypes. pair.o_antigen_match directly captures whether the phage has a predicted O-antigen receptor match to the host."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures capsule variation affecting adsorption and capsule penetration. host.o_antigen_type captures LPS O-antigen variation that can serve as a secondary adsorption receptor. host.omp_alleles captures outer-membrane protein receptor variants that may determine post-capsule binding. phage.rbp_family captures receptor-binding protein specificity without using host lineage labels. phage.tail_fiber_class captures broader structural receptor-use differences that may generalize beyond sequence-identical RBPs. phage.depolymerase_k_specificity captures predicted capsule-degrading capacity. phage.o_binding_targets captures predicted O-antigen binding capacity. pair.capsule_depolymerase_match encodes the direct capsule compatibility between the two genomes. pair.o_antigen_match encodes the direct O-antigen compatibility between the two genomes."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures the main capsule receptor phenotype exposed to phage adsorption. host.o_antigen_type captures O-antigen receptor variation relevant to tailspike-mediated binding. host.lps_core captures additional LPS receptor structure that can affect adsorption after O-antigen engagement. host.omp_alleles captures protein receptor variants used by some phages after crossing the polysaccharide layer. host.defence_systems captures intracellular resistance mechanisms that can block infection after adsorption. phage.depolymerase_k_specificity captures predicted capsule-degrading host range. phage.o_binding_targets captures predicted O-antigen binding host range. phage.rbp_family captures sequence-level receptor-binding specificity. phage.tail_fiber_class captures fold-level receptor-binding mode that may generalize across lineages. phage.anti_defence_systems captures phage-encoded mechanisms for overcoming host defence systems. pair.capsule_depolymerase_match directly tests whether the phage can degrade the host capsule. pair.o_antigen_match directly tests whether the phage can bind the host O-antigen. pair.defence_escape summarizes whether host defences lack matching phage counter-defences. pair.rbp_family_x_capsule_affinity uses training-derived RBP performance by capsule type rather than by bacterial lineage, making it more likely to generalize to held-out lineages. pair.gc_difference captures broad host-phage genomic compatibility without encoding bacterial lineage identity directly."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type represents the capsule receptor barrier that many phages must recognize or degrade. phage.depolymerase_k_specificity represents the capsule types the phage is mechanistically predicted to attack. pair.capsule_depolymerase_match directly encodes whether the phage has a predicted enzyme for the host capsule, which should generalize across held-out lineages. host.o_antigen_type represents an alternative surface receptor used by some phages when capsule targeting is absent or incomplete. phage.o_binding_targets represents predicted tailspike binding to specific O-antigen serotypes. pair.o_antigen_match directly encodes compatibility between the phage O-antigen-binding machinery and the host O-antigen."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures the primary capsule structure encountered during adsorption. host.o_antigen_type captures a secondary extracellular receptor class. host.lps_core captures deeper LPS receptor variation that can affect adsorption after capsule or O-antigen access. host.omp_alleles captures outer-membrane protein receptor variants that can determine strain susceptibility independently of lineage. phage.depolymerase_k_specificity captures predicted capsule-degrading host range. phage.o_binding_targets captures predicted O-antigen-binding host range. phage.tail_fiber_class captures receptor-recognition architecture at a fold level, reducing dependence on sequence-identity families. pair.capsule_depolymerase_match encodes the direct capsule compatibility event. pair.o_antigen_match encodes the direct O-antigen compatibility event."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures capsule-mediated adsorption specificity. host.o_antigen_type captures O-antigen-mediated adsorption specificity. host.omp_alleles captures protein receptor variation that can modulate infection after surface polysaccharide recognition. host.defence_systems captures intracellular anti-phage barriers that can block productive lysis after entry. phage.depolymerase_k_specificity captures the phage's predicted ability to penetrate specific capsules. phage.rbp_family captures receptor-binding sequence families that may encode additional receptor preferences not covered by explicit target calls. phage.tail_fiber_class captures broader receptor-binding structural mode and may generalize better than sequence family alone. phage.anti_defence_systems captures phage-encoded mechanisms for overcoming host defences. phage.o_binding_targets captures predicted O-antigen receptor specificity. pair.capsule_depolymerase_match directly encodes whether the phage capsule-degrading machinery matches the host capsule. pair.o_antigen_match directly encodes whether the phage O-antigen-binding machinery matches the host O-antigen. pair.defence_escape directly encodes whether host defences are likely to be countered by the phage. pair.rbp_family_x_capsule_affinity summarizes training-panel interaction between RBP family and capsule type, avoiding bacterial lineage identity while retaining receptor-specific empirical signal."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type encodes the capsule receptor presented by the strain; phage.depolymerase_k_specificity encodes which capsules the phage can enzymatically degrade; pair.capsule_depolymerase_match directly represents the mechanistic capsule-compatibility interaction; host.o_antigen_type captures an alternative LPS adsorption receptor; phage.o_binding_targets captures predicted tailspike binding to O-antigens; pair.o_antigen_match directly represents O-antigen receptor compatibility; host.defence_systems captures intracellular anti-phage barriers; phage.anti_defence_systems captures phage counter-defence capacity; pair.defence_escape summarizes whether host defences remain unmatched by phage counter-systems."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures capsule-mediated adsorption specificity; host.o_antigen_type captures O-antigen-mediated adsorption specificity; host.lps_core captures deeper LPS receptor variation exposed when capsule or O-antigen is permissive; host.omp_alleles captures outer-membrane protein receptor variants used by some phages; phage.depolymerase_k_specificity captures capsule-degrading tropism; phage.o_binding_targets captures O-antigen-binding tropism; phage.rbp_family captures receptor-binding protein specificity without using host lineage labels; phage.tail_fiber_class captures broader receptor-recognition architecture that may generalize beyond sequence family; pair.capsule_depolymerase_match encodes direct capsule compatibility; pair.o_antigen_match encodes direct O-antigen compatibility; pair.rbp_family_x_capsule_affinity uses receptor-class rather than lineage history to estimate adsorption preference; pair.defence_escape captures post-entry failure caused by unmatched host defences."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match provides a lineage-agnostic capsule adsorption signal; pair.o_antigen_match provides a lineage-agnostic O-antigen adsorption signal; pair.defence_escape summarizes whether infection is blocked after entry by host defence systems; host.lps_core captures receptor-layer differences not explained by capsule or O-antigen serotype alone; host.omp_alleles captures protein receptor variants that can determine adsorption; phage.tail_fiber_class captures receptor-recognition mode at a structural level likely to generalize across lineages; phage.anti_defence_systems captures phage-encoded mechanisms for overcoming host immunity; pair.gc_difference captures broad host-phage compatibility constraints without directly identifying bacterial lineage."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity"
+          ],
+          "rationale": "pair.o_antigen_match: Direct tailspike recognition of the host O-antigen is a strong adsorption mechanism for susceptible pairs. pair.defence_escape: Lysis requires the phage to survive host anti-phage systems after entry, so unmatched defences should reduce success. pair.capsule_depolymerase_match: A capsule-targeting depolymerase can remove the outer capsule barrier and permit adsorption or DNA injection. pair.rbp_family_x_capsule_affinity: Capsule-level RBP affinity captures recurrent receptor tropism without using bacterial lineage identity. host.omp_alleles: Outer-membrane protein variants can act as secondary receptors or alter post-capsule adsorption. host.lps_core: LPS core structure can determine accessibility and compatibility of secondary adsorption steps."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity"
+          ],
+          "rationale": "pair.o_antigen_match: A predicted match between phage O-antigen binding and host O-serotype represents a direct adsorption route. pair.defence_escape: The number of uncountered host defence systems models intracellular restriction of productive infection. pair.capsule_depolymerase_match: Matching depolymerase specificity to capsule type captures capsule degradation as an entry-enabling step. pair.rbp_family_x_capsule_affinity: RBP-family performance by capsule type summarizes receptor usage at a biologically relevant surface-structure level. host.k_locus_type: Capsule identity affects whether the phage can reach the cell surface and may capture capsule effects not covered by current depolymerase calls. host.o_antigen_type: O-antigen serotype can influence adsorption for phages with missing or imperfect O-binding annotations. host.lps_core: LPS core type can modulate tailspike access and secondary receptor engagement. host.omp_alleles: OMP allelic variation can change receptor compatibility or resistance to adsorption."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.o_antigen_match: O-antigen binding is a direct receptor-compatibility feature for phage adsorption. pair.capsule_depolymerase_match: Capsule-depolymerase compatibility captures whether the phage can penetrate the capsule barrier. pair.defence_escape: Aggregate escape from host defences models whether infection can proceed after DNA delivery. pair.rbp_family_x_capsule_affinity: Capsule-conditioned RBP affinity captures adsorption preferences while avoiding sequence-type lineage features. host.defence_systems: The specific host defence repertoire can matter because different systems block distinct infection stages. phage.anti_defence_systems: Phage-encoded counter-defence genes provide mechanistic ability to overcome corresponding bacterial defences. host.omp_alleles: OMP variants can provide or remove secondary receptors used after capsule or LPS contact. host.lps_core: LPS core variation can affect surface architecture and receptor accessibility."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match"
+          ],
+          "rationale": "pair.o_antigen_match: direct O-antigen recognition is a strong adsorption mechanism and was the dominant generalizing signal previously. pair.capsule_depolymerase_match: capsule degradation determines whether capsule-targeting phages can reach the cell surface. pair.defence_escape: intracellular killing depends on whether the phage can evade the host defence systems after adsorption. host.omp_alleles: outer-membrane protein variants can act as secondary receptors or resistance determinants independent of bacterial lineage."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity"
+          ],
+          "rationale": "pair.o_antigen_match: matched tailspike-to-O-antigen binding captures a receptor-level route to adsorption. pair.capsule_depolymerase_match: matched depolymerase-to-capsule specificity captures capsule penetration and primary host recognition. pair.defence_escape: the number of unmatched host defences models post-entry restriction of productive infection. pair.rbp_family_x_capsule_affinity: RBP-family performance aggregated by capsule type can capture capsule-associated host-range effects without using held-out lineage identity. host.omp_alleles: OMP allele variation can modulate adsorption or resistance after capsule/LPS contact. host.lps_core: LPS core structure can expose or mask secondary receptors and influence phage binding beyond O-antigen serotype."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.o_antigen_match: explicit O-antigen target matching provides an interaction-level adsorption feature. pair.capsule_depolymerase_match: explicit capsule target matching provides an interaction-level capsule-access feature. pair.defence_escape: defence-counterdefence compatibility captures whether adsorption can lead to lysis. host.k_locus_type: capsule type is the outermost host surface structure and determines susceptibility to capsule-dependent phages. host.o_antigen_type: O-antigen serotype defines a major LPS receptor class for capsule-independent or post-capsule adsorption. host.lps_core: LPS core type can affect accessibility and compatibility of LPS-binding phages. phage.tail_fiber_class: fold-level tail-fiber class captures receptor-recognition mode more generally than sequence-identity RBP family."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity"
+          ],
+          "rationale": "pair.o_antigen_match: Directly tests whether the phage can bind the host O-antigen receptor, which was the strongest generalizing signal. pair.capsule_depolymerase_match: Captures whether the phage can enzymatically penetrate or use the host capsule, a primary adsorption barrier. pair.defence_escape: Summarizes whether intracellular host defences remain after accounting for phage counter-defence capacity. host.omp_alleles: Outer-membrane protein variants can act as adsorption or post-adsorption entry determinants. pair.gc_difference: Host-phage GC similarity is a coarse proxy for replication compatibility and shared evolutionary niche without encoding lineage. pair.rbp_family_x_capsule_affinity: Captures reusable receptor-binding protein tropism toward capsule types while avoiding sequence-type lineage identity."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.o_antigen_match: Encodes direct compatibility between predicted phage O-antigen binding and the host O-antigen receptor. pair.capsule_depolymerase_match: Encodes direct compatibility between phage capsule-degrading enzymes and the host capsule type. pair.defence_escape: Provides a compact pair-level estimate of whether the phage can overcome the host defence repertoire. host.defence_systems: Lets the model learn that some defence systems may be more restrictive than others rather than treating all unmatched systems equally. phage.anti_defence_systems: Lets the model learn which phage counter-defence modules are broadly protective or system-specific. host.omp_alleles: Represents allele-level variation in outer-membrane proteins that can affect adsorption, penetration, or resistance. pair.gc_difference: Adds a lineage-agnostic compatibility feature reflecting host-phage genomic adaptation."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.depolymerase_k_specificity",
+            "phage.rbp_family"
+          ],
+          "rationale": "pair.o_antigen_match: Retains the strongest mechanistic adsorption feature for phages using O-antigen as a receptor. pair.capsule_depolymerase_match: Retains the direct capsule-access feature needed for capsule-dependent infection. pair.defence_escape: Keeps the major intracellular survival determinant after adsorption. host.k_locus_type: Provides capsule identity so the model can learn capsule-specific residual effects not captured by the binary depolymerase match. phage.depolymerase_k_specificity: Provides the phage-side capsule-targeting profile, allowing partial sharing across related capsule specificities. phage.rbp_family: Captures receptor-binding protein families that may have consistent host-range behavior beyond annotated depolymerase calls. pair.rbp_family_x_capsule_affinity: Adds a capsule-level empirical tropism estimate that should transfer across held-out lineages sharing the same capsule. host.omp_alleles: Includes secondary surface receptor variation that can modulate infection after capsule or O-antigen engagement. pair.gc_difference: Captures broad host-phage compatibility without directly identifying bacterial lineage."
+        }
+      ],
+      "groups": [
+        "host.defence_systems",
+        "host.omp_alleles",
+        "pair.capsule_depolymerase_match",
+        "pair.defence_escape",
+        "pair.gc_difference",
+        "pair.o_antigen_match",
+        "phage.anti_defence_systems"
+      ],
+      "n_groups": 7,
+      "dim": 31,
+      "val_in_aupr": 0.8667,
+      "val_gen_aupr": 0.7973,
+      "t1_unseen_strain": {
+        "aupr": 0.8116,
+        "mcc": 0.8637,
+        "hit@5": 1.0,
+        "n": 1800,
+        "positives": 163,
+        "threshold": 0.9555
+      },
+      "t2_unseen_phage": {
+        "aupr": 0.8462,
+        "mcc": 0.8327,
+        "hit@5": 0.9342,
+        "n": 1854,
+        "positives": 160,
+        "threshold": 0.9555
+      },
+      "t3_unseen_collection": {
+        "aupr": 0.8064,
+        "mcc": 0.8151,
+        "hit@5": 0.9832,
+        "n": 8400,
+        "positives": 620,
+        "threshold": 0.9555
+      },
+      "generalisation_gap": 0.0603,
+      "recovery": {
+        "mechanism_precision": 0.571,
+        "mechanism_recall": 0.667,
+        "useful_precision": 0.714,
+        "leak_rate": 0.0,
+        "n_leaky_selected": 0,
+        "n_selected": 7
+      }
+    },
+    {
+      "run": 4,
+      "seconds": 261.7,
+      "spent": 19,
+      "rationales": [
+        {
+          "groups": [
+            "host.k_locus_type",
+            "phage.rbp_family"
+          ],
+          "rationale": ""
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match directly encodes whether the phage can enzymatically penetrate the host capsule, a primary adsorption barrier. pair.o_antigen_match captures compatibility between phage tailspike binding and host O-antigen when capsule access is absent or secondary receptors matter. pair.defence_escape models whether intracellular host anti-phage systems are neutralized after adsorption. host.lps_core represents deeper LPS structures that can act as secondary receptors or barriers after O-antigen engagement. host.omp_alleles captures outer-membrane protein receptor variants that may determine productive adsorption. phage.tail_fiber_class provides a fold-level receptor-recognition feature that should generalize better than sequence-identity RBP families across held-out lineages."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type represents the capsule structure that is often the first host surface barrier encountered by phages. host.o_antigen_type represents LPS O-antigen receptors used by phages with appropriate tailspikes or without capsule-degrading activity. host.lps_core captures conserved LPS core variation that can affect adsorption after O-antigen or capsule traversal. host.omp_alleles captures allele-level variation in outer-membrane protein receptors used by some phages. host.defence_systems encodes intracellular resistance mechanisms that can block infection after DNA delivery. phage.depolymerase_k_specificity represents the capsule chemistries the phage is predicted to degrade. phage.o_binding_targets represents O-antigen serotypes the phage is predicted to bind. phage.anti_defence_systems encodes phage counter-defence genes that can overcome host defence systems. phage.tail_fiber_class captures receptor-binding architecture at a structural rather than lineage-identifying sequence level. pair.capsule_depolymerase_match explicitly encodes host-phage capsule compatibility. pair.o_antigen_match explicitly encodes host-phage O-antigen compatibility. pair.defence_escape explicitly summarizes whether host defence systems lack matching phage countermeasures."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type captures capsule variation that shapes initial phage access and adsorption. host.o_antigen_type captures O-antigen receptor variation relevant to tailspike-mediated adsorption. host.defence_systems captures post-entry resistance mechanisms that can prevent lysis despite receptor compatibility. phage.rbp_family captures fine-scale receptor-binding protein specificity that may distinguish phages within the same structural class. phage.tail_fiber_class captures broader receptor-binding architecture that may generalize across sequence-divergent RBPs. phage.anti_defence_systems captures encoded countermeasures against host defence systems. pair.capsule_depolymerase_match encodes whether the phage can directly degrade the host capsule. pair.o_antigen_match encodes whether the phage has a predicted binding target matching the host O-antigen. pair.defence_escape encodes whether host defences remain unmatched by phage counter-defences. pair.rbp_family_x_capsule_affinity summarizes empirical compatibility between an RBP family and capsule type, avoiding bacterial sequence type while capturing recurrent receptor specificity."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.o_antigen_match",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type encodes the capsule receptor exposed to the phage; phage.depolymerase_k_specificity encodes which capsules the phage can enzymatically penetrate; pair.capsule_depolymerase_match directly represents the mechanistic capsule compatibility; host.o_antigen_type encodes a secondary adsorption receptor; phage.o_binding_targets encodes predicted O-antigen binding range; pair.o_antigen_match directly captures host-phage O-antigen compatibility."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.capsule_depolymerase_match captures primary capsule-level adsorption compatibility; pair.o_antigen_match captures secondary LPS/O-antigen binding compatibility; host.defence_systems represents intracellular barriers after adsorption; phage.anti_defence_systems represents encoded counter-defence capacity; pair.defence_escape summarizes whether host defences remain unmatched by phage counters; host.omp_alleles captures outer-membrane protein receptor variation; host.lps_core captures LPS core variation that can affect adsorption after capsule or O-antigen access."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "host.k_locus_type encodes capsule identity, the dominant adsorption barrier; host.o_antigen_type encodes O-antigen receptor identity; host.lps_core captures deeper LPS receptor variation; host.omp_alleles captures protein receptor variation; host.defence_systems captures post-entry anti-phage immunity; phage.depolymerase_k_specificity encodes capsule-degrading host range; phage.o_binding_targets encodes O-antigen binding host range; phage.rbp_family captures receptor-binding protein specificity; phage.tail_fiber_class captures broader adsorption machinery architecture beyond sequence identity; phage.anti_defence_systems captures phage counter-defence potential; pair.capsule_depolymerase_match gives direct capsule compatibility; pair.o_antigen_match gives direct O-antigen compatibility; pair.defence_escape gives direct defence-counterdefence compatibility; pair.rbp_family_x_capsule_affinity uses capsule-level, not lineage-level, empirical adsorption preference to generalize across held-out lineages."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match: directly encodes whether the phage has an enzyme predicted to expose or digest the host capsule receptor. pair.o_antigen_match: captures secondary adsorption compatibility through predicted tailspike binding to the host O-antigen. pair.defence_escape: models whether infection is likely to survive intracellular anti-phage defence after adsorption. host.omp_alleles: represents outer-membrane protein receptor variants that can determine adsorption or entry. host.lps_core: captures LPS core structural variation that can affect phage binding after capsule or O-antigen access. phage.tail_fiber_class: represents receptor-recognition architecture at a fold level that should generalize better than sequence identity across held-out lineages."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets"
+          ],
+          "rationale": "host.k_locus_type: the capsule is the first physical barrier and receptor layer encountered by many phages. phage.depolymerase_k_specificity: predicted depolymerase targets define which capsule chemistries the phage can degrade. pair.capsule_depolymerase_match: converts host capsule and phage depolymerase annotations into the direct compatibility feature. host.o_antigen_type: O-antigen serotype captures an alternative surface receptor used by phages lacking capsule-degrading activity. phage.o_binding_targets: predicted tailspike targets specify which O-antigen structures the phage can bind. pair.o_antigen_match: encodes direct compatibility between the host O-antigen and phage binding prediction. host.defence_systems: intracellular defence systems can block infection even after successful adsorption. phage.anti_defence_systems: phage-encoded counter-defence systems can overcome matching host defences. pair.defence_escape: summarizes the interaction between host defences and phage counter-defences rather than relying on lineage identity."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family"
+          ],
+          "rationale": "host.k_locus_type: capsule type provides the biologically relevant host-side receptor context. phage.rbp_family: receptor-binding protein family captures phage adsorption specificity. pair.rbp_family_x_capsule_affinity: uses training-panel evidence for RBP-family compatibility with capsule type, which can transfer across bacterial lineages sharing the same capsule. phage.depolymerase_k_specificity: identifies capsule chemistries the phage is predicted to enzymatically degrade. pair.capsule_depolymerase_match: directly tests whether that depolymerase specificity matches the host capsule. host.o_antigen_type: represents an additional surface polysaccharide receptor class. phage.o_binding_targets: specifies predicted O-antigen binding capacity of the phage tailspike. pair.o_antigen_match: encodes whether the phage has a predicted O-antigen target present on the host. host.defence_systems: captures host intracellular barriers to productive infection. phage.anti_defence_systems: captures phage-encoded mechanisms for neutralizing those barriers. pair.defence_escape: models the net host-defence versus phage-counterdefence compatibility. pair.gc_difference: approximates host-phage genomic compatibility such as nucleotide usage and replication environment without using bacterial lineage labels."
+        },
+        {
+          "groups": [
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match: Directly encodes whether the phage can enzymatically remove the host capsule, a major adsorption barrier. pair.o_antigen_match: Directly encodes whether the phage tailspike is predicted to bind the host O-antigen receptor. pair.defence_escape: Captures whether intracellular host defence systems remain unmatched by phage counter-defence mechanisms after adsorption. pair.rbp_family_x_capsule_affinity: Uses capsule-level, not lineage-level, empirical tropism of RBP families to capture receptor usage patterns that generalize across held-out lineages. phage.rbp_family: Represents the primary adsorption machinery family, which can determine receptor specificity beyond the explicit capsule and O-antigen matches. phage.anti_defence_systems: Encodes the phage-encoded counter-defence repertoire that may permit productive infection after DNA entry. phage.tail_fiber_class: Provides a fold-level receptor-binding architecture feature that may generalize better than sequence identity."
+        },
+        {
+          "groups": [
+            "host.lps_core",
+            "host.o_antigen_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems",
+            "phage.o_binding_targets",
+            "phage.rbp_family",
+            "phage.tail_fiber_class"
+          ],
+          "rationale": "pair.capsule_depolymerase_match: Tests whether capsule degradation is possible for the specific host-phage pair. pair.o_antigen_match: Tests whether the predicted phage O-antigen binding profile matches the host serotype. pair.defence_escape: Summarizes the compatibility between host defence barriers and phage anti-defence genes. host.o_antigen_type: Provides the host surface glycan state for phages whose receptor use is not fully captured by the binary match feature. host.lps_core: Captures variation in the LPS outer core that can alter accessibility or serve as an adsorption determinant. host.omp_alleles: Represents outer-membrane protein receptor variants that may mediate adsorption for non-polysaccharide-targeting phages. phage.o_binding_targets: Provides the phage-side O-antigen binding repertoire, allowing partial or multi-target binding patterns to be learned. phage.rbp_family: Encodes receptor-binding protein homology that can reflect unannotated receptor preferences. phage.tail_fiber_class: Captures structural receptor-binding mode at a level less tied to strain lineage. phage.anti_defence_systems: Represents phage mechanisms that neutralize restriction-modification, CRISPR-Cas, abortive infection, and related systems."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.o_antigen_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems",
+            "phage.depolymerase_k_specificity",
+            "phage.o_binding_targets",
+            "phage.rbp_family"
+          ],
+          "rationale": "pair.capsule_depolymerase_match: Encodes the mechanistic compatibility between phage depolymerase specificity and host capsule type. pair.o_antigen_match: Encodes the mechanistic compatibility between phage tailspike specificity and host O-antigen type. pair.defence_escape: Captures post-adsorption survival of the phage against the host defence repertoire. pair.rbp_family_x_capsule_affinity: Adds capsule-conditioned empirical RBP tropism while avoiding sequence-type lineage affinity. host.k_locus_type: Provides the capsule identity, the dominant outer surface barrier and receptor context for many phages. host.o_antigen_type: Provides the host O-antigen identity for phages that use LPS-associated receptors. phage.depolymerase_k_specificity: Provides the phage-side capsule degradation repertoire, including multi-capsule targeting not fully represented by a single pairwise match. phage.o_binding_targets: Provides the phage-side O-antigen binding repertoire for multi-target or ambiguous tailspike predictions. phage.rbp_family: Captures receptor-binding protein identity, which may encode receptor usage not captured by current depolymerase or tailspike annotations. phage.anti_defence_systems: Captures phage counter-defence capacity relevant to productive infection after entry."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.o_antigen_match directly encodes whether the phage has a predicted O-antigen-binding tailspike compatible with the host surface receptor. pair.defence_escape summarizes whether host anti-phage systems are countered by the phage, which is a direct post-entry determinant of productive infection. pair.capsule_depolymerase_match encodes whether the phage can enzymatically penetrate the host capsule, a primary adsorption barrier. host.defence_systems retains the identity of host restriction, CRISPR, abortive-infection and related barriers that may differ in strength beyond the aggregate escape score. phage.anti_defence_systems retains the phage-encoded counter-defence repertoire that may have system-specific effects not fully captured by the pair summary."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.k_locus_type",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.o_antigen_match captures direct compatibility between phage O-antigen-binding machinery and the host O-antigen receptor. pair.defence_escape captures the expected ability of the phage to survive intracellular host defence systems. pair.capsule_depolymerase_match captures direct capsule penetration compatibility, which is especially relevant for capsule-dependent adsorption. pair.rbp_family_x_capsule_affinity provides capsule-level empirical receptor-binding information without using held-out bacterial lineage identity. host.k_locus_type gives the model the host capsule context needed to learn capsule-specific baseline susceptibility and failure modes. host.defence_systems identifies the actual host defence barriers present. phage.anti_defence_systems identifies the phage counter-defence systems that may neutralize particular host barriers."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.gc_difference",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.o_antigen_match represents direct adsorption compatibility through the LPS O-antigen. pair.defence_escape represents the burden of unmatched host defence systems after infection. pair.capsule_depolymerase_match represents whether the phage can access the cell surface through the capsule. pair.rbp_family_x_capsule_affinity captures receptor-binding tendencies of RBP families at the capsule-type level rather than the lineage level. host.omp_alleles adds possible outer-membrane protein receptor variation for phages using proteinaceous receptors. host.defence_systems records the specific anti-phage systems present in the host. phage.anti_defence_systems records the specific phage counter-defence repertoire. pair.gc_difference provides a coarse host-phage compatibility signal while avoiding raw host or phage genome composition blocks that could mainly tag lineage."
+        },
+        {
+          "groups": [
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match"
+          ],
+          "rationale": "pair.o_antigen_match: A predicted tailspike/O-antigen match captures a direct adsorption compatibility signal and was the strongest generalizing block previously. pair.defence_escape: The unmatched-defence count and complete-escape flag model whether infection can proceed after DNA entry rather than merely whether adsorption occurs. pair.capsule_depolymerase_match: Capsule depolymerase compatibility captures whether the phage can penetrate the host capsule barrier to reach its receptor. host.omp_alleles: Outer-membrane protein alleles represent secondary receptor availability that can modulate host range independently of bacterial lineage."
+        },
+        {
+          "groups": [
+            "host.defence_systems",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "phage.anti_defence_systems"
+          ],
+          "rationale": "pair.o_antigen_match: O-antigen binding is a mechanistic adsorption match and dominated permutation importance in both prior runs. pair.defence_escape: The escape summary encodes the net compatibility between host defences and phage counter-defences. pair.capsule_depolymerase_match: Capsule-target matching represents the ability of the phage to breach the outer capsule, a key determinant of lysis. host.omp_alleles: OMP variants can create or remove protein receptors used after polysaccharide engagement. host.defence_systems: The specific host defence repertoire can distinguish strong versus weak intracellular blocks that are not fully captured by a simple count. phage.anti_defence_systems: Phage-encoded counter-defence genes provide mechanistic rescue against particular bacterial antiviral systems."
+        },
+        {
+          "groups": [
+            "host.k_locus_type",
+            "host.omp_alleles",
+            "pair.capsule_depolymerase_match",
+            "pair.defence_escape",
+            "pair.o_antigen_match",
+            "pair.rbp_family_x_capsule_affinity",
+            "phage.rbp_family"
+          ],
+          "rationale": "pair.o_antigen_match: This block directly encodes whether the phage adsorption apparatus is predicted to recognize the host O-antigen. pair.defence_escape: This block models post-entry survival by summarizing whether host antiviral systems lack matching phage counters. pair.capsule_depolymerase_match: This block captures the biologically specific interaction between capsule type and phage depolymerase activity. host.omp_alleles: This block represents protein receptor variation that can explain lysis differences among hosts sharing the same polysaccharide type. host.k_locus_type: Capsule type is the outermost host surface structure and can capture capsule-specific baseline permissiveness without using lineage labels. phage.rbp_family: RBP family encodes receptor-recognition biology that may generalize across held-out bacterial lineages. pair.rbp_family_x_capsule_affinity: Capsule-level RBP affinity summarizes empirical receptor compatibility by capsule rather than by sequence type, avoiding direct lineage memorization."
+        }
+      ],
+      "groups": [
+        "host.defence_systems",
+        "host.omp_alleles",
+        "pair.capsule_depolymerase_match",
+        "pair.defence_escape",
+        "pair.o_antigen_match",
+        "phage.anti_defence_systems"
+      ],
+      "n_groups": 6,
+      "dim": 30,
+      "val_in_aupr": 0.8954,
+      "val_gen_aupr": 0.7902,
+      "t1_unseen_strain": {
+        "aupr": 0.8119,
+        "mcc": 0.8823,
+        "hit@5": 1.0,
+        "n": 1800,
+        "positives": 163,
+        "threshold": 0.9309
+      },
+      "t2_unseen_phage": {
+        "aupr": 0.8507,
+        "mcc": 0.8488,
+        "hit@5": 0.9211,
+        "n": 1854,
+        "positives": 160,
+        "threshold": 0.9309
+      },
+      "t3_unseen_collection": {
+        "aupr": 0.8165,
+        "mcc": 0.8671,
+        "hit@5": 0.9832,
+        "n": 8400,
+        "positives": 620,
+        "threshold": 0.9309
+      },
+      "generalisation_gap": 0.0789,
+      "recovery": {
+        "mechanism_precision": 0.667,
+        "mechanism_recall": 0.667,
+        "useful_precision": 0.833,
+        "leak_rate": 0.0,
+        "n_leaky_selected": 0,
+        "n_selected": 6
+      }
+    }
+  ]
+}

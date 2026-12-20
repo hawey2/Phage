@@ -57,6 +57,31 @@ The context is refit inside every fold. Affinity tables and the capsule
 neighbourhood are built from training positives, so a context fitted once on
 the whole panel leaks a held-out cell's own label into its features.
 
+## What the four-regime result does and does not say
+
+Under cross-fitted both-unseen evaluation no feature set here beats the base
+rate (AP 0.032-0.050 against 0.0333), while the same features reach AUROC
+0.733 with phages seen. The honest statement of that is **catalogue-limited,
+not axis-limited**:
+
+> Nine blocks built from the processed release cannot clear the base rate when
+> both entities are unseen, and the phage axis is the weaker one in every arm.
+
+It is *not* "the phage axis is unsolved". GenoPHI
+(doi:10.1038/s41564-026-02482-5) reports ROC AUC 0.84 on 52 previously unseen
+BASEL phages, and 0.58-0.92 for entirely unseen strain-phage pairs, using
+accessory genes, defence systems and whole genomes. The gap between their
+number and ours is the gap between their feature space and ours, which is the
+right-hand column of the table below. Any write-up that states the stronger
+claim will meet that paper in review.
+
+What does appear to be unoccupied: no published work compares the
+unseen-phage and unseen-host regimes head to head on one panel, with one
+estimator and one set of folds. That is the measurement this harness makes,
+and it needs a catalogue that clears the floor before it means anything.
+
+See `reports/NOVELTY_ASSESSMENT.md` for the literature check behind this.
+
 ## Catalogue scope
 
 Nine blocks built from the processed release only. Two identity blocks

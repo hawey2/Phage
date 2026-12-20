@@ -30,6 +30,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from phagesim.real import genome_annotations as ga  # noqa: E402
 from phagesim.real import baselines, catalogue_real as cat, evaluate_real as ev, loaders, splits  # noqa: E402
 
 MODES = ("random", "host", "phage", "both")
@@ -48,6 +49,9 @@ def main() -> int:
 
     panel = loaders.load_panel(args.data, strict=not args.allow_drift)
     bench = splits.build_benchmark(panel, seed=args.seed)
+    ann = ga.load_annotations(args.data)
+    bench.ctx.update(ann)
+    print(ga.summarise(ann))
     ctx = cat.prepare_context(bench, profile_dim=args.profile_dim)
     catalogue = cat.build_catalogue(ctx)
 

@@ -15,4 +15,5 @@ what those files support.
 
 from __future__ import annotations
 
-__all__ = ["loaders", "splits", "catalogue_real", "evaluate_real", "baselines"]
+__all__ = ["loaders", "splits", "catalogue_real", "evaluate_real", "baselines",
+           "critic_real", "genome_annotations"]

@@ -96,6 +96,12 @@ def prepare_context(bench, profile_dim: int = PROFILE_DIM, train=None,
         for cell, ys in acc.items()
     }
 
+    # --- genome-derived annotations, when they have been produced ----------
+    for key in ("defence_systems", "defence_vocabulary",
+                "depolymerase_hits", "depolymerase_vocabulary"):
+        if key in getattr(bench, "annotations", {}) or key in bench.ctx:
+            ctx[key] = bench.ctx.get(key, getattr(bench, "annotations", {}).get(key))
+
     # --- cluster index maps (dense, 0-based) -------------------------------
     hg_vals = sorted(set(bench.host_groups.tolist()))
     pg_vals = sorted(set(bench.phage_groups.tolist()))
@@ -294,6 +300,48 @@ def _enc_capsule_neighbour_infectors(panel, hi, pj, ctx):
     return out
 
 
+def _enc_defence_systems(panel, hi, pj, ctx):
+    """Anti-phage systems carried by the strain, multi-hot plus a count.
+
+    Absence of a call is a statement ("no system of this family detected"),
+    not a missing value, so an all-zero row is correct and is not imputed.
+    """
+    vocab = list(ctx["defence_vocabulary"])
+    table = ctx["defence_systems"]
+    out = np.zeros((len(hi), len(vocab) + 1), np.float32)
+    for r, i in enumerate(hi):
+        systems = table.get(panel.host_ids[i], [])
+        for sysname in systems:
+            for c, fam in enumerate(vocab):
+                if sysname.startswith(fam):
+                    out[r, c] = 1.0
+                    break
+        out[r, -1] = len(systems)
+    return out
+
+
+def _enc_depolymerase_domain(panel, hi, pj, ctx):
+    """Capsule-degrading domain families this phage carries, multi-hot, plus
+    the number of distinct depolymerase-bearing proteins.
+
+    The count column is the testable half: repertoire breadth is documented to
+    track host-range breadth, and our own panel's 274 RBPs over 105 phages
+    (median 2, range 1-8) is consistent with it.
+    """
+    vocab = list(ctx["depolymerase_vocabulary"])
+    table = ctx["depolymerase_hits"]
+    out = np.zeros((len(pj), len(vocab) + 1), np.float32)
+    for r, j in enumerate(pj):
+        hits = table.get(panel.phage_ids[j], [])
+        proteins = set()
+        for protein, fam in hits:
+            proteins.add(protein)
+            if fam in vocab:
+                out[r, vocab.index(fam)] = 1.0
+        out[r, -1] = len(proteins)
+    return out
+
+
 # --------------------------------------------------------------------------
 # registry
 # --------------------------------------------------------------------------
@@ -395,6 +443,32 @@ def build_catalogue(ctx: dict[str, Any]) -> dict[str, FeatureGroup]:
             3,
         ),
     ]
+    # The two genome-derived blocks appear only when the annotation output is
+    # on disk (see `annotations.load_annotations`). A catalogue that always
+    # listed them would offer the proposer a block of zeros.
+    if "defence_systems" in ctx:
+        spec.append((
+            "host.defence_systems",
+            "host",
+            len(ctx["defence_vocabulary"]) + 1,
+            "Anti-phage defence systems this strain carries (restriction-modification, "
+            "CRISPR-Cas, abortive infection and others), multi-hot, with the total number "
+            "of systems detected. Determines whether an adsorbed phage completes infection.",
+            _enc_defence_systems,
+            3,
+        ))
+    if "depolymerase_hits" in ctx:
+        spec.append((
+            "phage.depolymerase_domain",
+            "phage",
+            len(ctx["depolymerase_vocabulary"]) + 1,
+            "Polysaccharide-degrading domain families carried by this phage's structural "
+            "proteins (pectate lyase, glycoside hydrolase, tailspike beta-helix), multi-hot, "
+            "with the number of depolymerase-bearing proteins. The capsule-degrading "
+            "machinery itself, at a level coarser than sequence family.",
+            _enc_depolymerase_domain,
+            3,
+        ))
     return {name: FeatureGroup(name, scope, dim, desc, enc, cost) for name, scope, dim, desc, enc, cost in spec}
 
 
@@ -425,6 +499,10 @@ BLINDED_DESCRIPTIONS: dict[str, str] = {
     "host-side protein set: the best-matching pair and the average over them.",
     "pair.rbp_family_x_kcluster_affinity": "A score for this phage's RBP family against this "
     "host's capsule cluster, with the number of observations behind it.",
+    "host.defence_systems": "Presence or absence of fourteen named systems the strain "
+    "carries, multi-hot, with a count.",
+    "phage.depolymerase_domain": "Protein domain families carried by this phage's "
+    "structural proteins, multi-hot, with a count.",
     "pair.capsule_neighbour_infectors": "Resemblance between this phage and the phages "
     "associated with the strains whose capsule locus most resembles this host's: the best "
     "resemblance, a similarity-weighted mean, and a count.",

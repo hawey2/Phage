@@ -22,6 +22,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+from phagesim.real import genome_annotations as ga  # noqa: E402
 from phagesim.real import baselines, catalogue_real as cat, evaluate_real as ev, loaders, splits  # noqa: E402
 
 MECHANISM_ONLY = [
@@ -60,6 +61,9 @@ def main() -> int:
 
     panel = loaders.load_panel(args.data, strict=not args.allow_drift)
     bench = splits.build_benchmark(panel, seed=args.seed)
+    ann = ga.load_annotations(args.data)
+    bench.ctx.update(ann)
+    print(ga.summarise(ann))
     ctx = cat.prepare_context(bench)
     catalogue = cat.build_catalogue(ctx)
     scorer = ev.make_scorer(bench, catalogue, ctx, "val_gen")

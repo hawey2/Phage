@@ -71,7 +71,8 @@ showed up on contact:
    cluster as well as by host capsule cluster**, and it reports the correlation
    between the model's score and how many training hosts each phage lysed. A
    proposer told only that recall is poor on KL24 will keep proposing host
-   blocks, and the four-regime table says the phage axis is the one that breaks.
+   blocks, and the four-regime table says the phage axis is the one that breaks
+   under this catalogue.
 
 Run it:
 
@@ -98,7 +99,8 @@ The loop selects on `val_gen`, which holds out **host capsule clusters and
 keeps every training phage** (`splits.build_benchmark`: `train`, `val_in` and
 `val_gen` all draw from the same 88 training phage clusters). So the selection
 signal lives entirely on the host axis — the axis the four-regime table says is
-already the workable one — while the phage axis, the one that is unsolved, is
+already the workable one — while the phage axis, the one this catalogue cannot
+lift off the floor, is
 only visible in `test_t2` and `test_t3`, which the loop must never touch.
 
 As it stands, a loop run on the real panel would optimise the easy axis and be
@@ -229,6 +231,37 @@ Neither placeholder can be resolved from the repository.
 * **The contribution line.** This section is graded on a fair account of who
   did what, so it should be written by the person it describes, not inferred
   from commits.
+
+## Status of the novelty-assessment recommendations
+
+`reports/NOVELTY_ASSESSMENT.md` lists six, in priority order. Where they stand:
+
+1. **Restate the claim as catalogue-limited.** Done, in `README_REAL.md` and
+   in this file. The milestone text still needs the same edit.
+2. **Build two blocks from the right-hand column.** Code done, data not.
+   `src/phagesim/real/genome_annotations.py` reads DefenseFinder systems TSV
+   and hmmscan `--domtblout`; `host.defence_systems` and
+   `phage.depolymerase_domain` join the catalogue automatically when
+   `<data>/annot/` holds that output, and are absent otherwise rather than
+   appearing as columns of zeros. Verified end to end against fabricated tool
+   output: the catalogue goes from 9 blocks to 11, both encoders produce the
+   expected widths, and the evaluator runs on them. **What remains is not
+   code:** download `klebsiella_genomes.zip` (341 MB), install HMMER and
+   DefenseFinder, and run the two commands in that module's docstring.
+3. **Reposition the paper.** Done in the proposal: the contributions list now
+   leads with the cross-fitted protocol and the identity-block finding, and
+   the LLM loop is the method under test rather than the headline.
+4. **Two-panel axis comparison.** Not started, and blocked on data: the
+   Gaborieau *Escherichia* matrix is not in `data/`. The harness is
+   panel-agnostic, so this is a loader and a run, not a redesign.
+5. **Update Related Work.** Done. Five 2026 references added, every arXiv id
+   resolved through the API; the "no LLM feature-discovery loop has been
+   applied to biological sequence data" claim is deleted and replaced with the
+   narrower claim that survives.
+6. **Live runs.** The `full` arm is done: **T3 0.807 ± 0.006 over five
+   independent runs, leak rate 0.00 in all five**, at 5 to 44 columns. The
+   blinded arm is running. Both used `gpt-5.5`, not Claude, so they are a
+   separate arm and not an error bar on the replayed 0.792.
 
 ## Order of work
 

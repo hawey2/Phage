@@ -45,6 +45,7 @@ sys.path.insert(0, str(ROOT / "src"))
 from _env import key_problem, load_env  # noqa: E402
 from phagesim.real import catalogue_real as cat  # noqa: E402
 from phagesim.real import critic_real, evaluate_real as ev, loaders, splits  # noqa: E402
+from phagesim.real import genome_annotations as ga  # noqa: E402
 from phagesim.search import (  # noqa: E402
     AnthropicProposer,
     OpenAIProposer,
@@ -69,6 +70,11 @@ SCORING_NOTE = (
 def build_real(data_dir: str, profile_dim: int, seed: int):
     panel = loaders.load_panel(data_dir)
     bench = splits.build_benchmark(panel, seed=seed)
+    # Two further blocks appear if `<data>/annot` holds DefenseFinder and
+    # hmmscan output; otherwise the catalogue stays at nine.
+    ann = ga.load_annotations(data_dir)
+    bench.ctx.update(ann)
+    print(ga.summarise(ann))
     ctx = cat.prepare_context(bench, profile_dim=profile_dim)
     catalogue = cat.build_catalogue(ctx)
     return bench, ctx, catalogue
