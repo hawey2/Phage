@@ -1,2 +1,16 @@
+# Simulator arm
 numpy>=1.26
 scikit-learn>=1.4
+
+# Real-data arm (phagesim.real): reading the processed Zenodo release and
+# clustering the K-locus similarity matrix.
+pandas>=2.0
+scipy>=1.11
+
+# Note on reproducibility: the committed numbers in results/experiment1.json
+# were produced with an earlier scikit-learn.  Re-running EXP1 under
+# scikit-learn 1.6.1 / numpy 2.0.2 reproduces every arm to 3 decimals except
+# all_groups (0.7936 -> 0.7899) and greedy_forward_val_gen (0.589 -> 0.567),
+# the second following from the first through a changed selection step.  The
+# estimator is seeded; the drift is in the library.  Pin the versions you
+# report with.

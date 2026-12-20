@@ -403,17 +403,73 @@ def anonymise_name(name: str, catalogue: dict[str, FeatureGroup]) -> str:
     return f"{scope}.g{list(catalogue).index(name):02d}"
 
 
-def catalogue_card(catalogue: dict[str, FeatureGroup], anonymised: bool = False) -> list[dict[str, Any]]:
-    """What the proposer is shown.  No labels, no scores, no column values."""
+# The G5 audit found that the simulator's descriptions hand the proposer part
+# of the answer: a block that says "in the training panel" announces its own
+# provenance, and one that names the clustering threshold announces that it is
+# an identity code.  `mode="blinded"` is the middle ablation between the full
+# card and the anonymised control: each block keeps its name, its biological
+# identity and its encoding, and loses how it was computed, where its numbers
+# come from, and any statement of its role in infection.  Blocks absent from
+# this table already describe only the object and its encoding.
+
+BLINDED_DESCRIPTIONS: dict[str, str] = {
+    "host.k_locus_cluster": "Which capsule (K-locus) cluster this strain falls in, "
+    "as a one-hot code.",
+    "host.k_locus_profile": "Protein-language-model profile of the capsule locus, "
+    "reduced to a few components.",
+    "phage.rbp_family": "Which receptor-binding protein family this phage belongs to, "
+    "as a one-hot code.",
+    "phage.rbp_profile": "Protein-language-model profile of the phage's receptor-binding "
+    "proteins, reduced to a few components.",
+    "pair.rbp_locus_similarity": "Similarity in embedding space between a phage-side and a "
+    "host-side protein set: the best-matching pair and the average over them.",
+    "pair.rbp_family_x_kcluster_affinity": "A score for this phage's RBP family against this "
+    "host's capsule cluster, with the number of observations behind it.",
+    "pair.capsule_neighbour_infectors": "Resemblance between this phage and the phages "
+    "associated with the strains whose capsule locus most resembles this host's: the best "
+    "resemblance, a similarity-weighted mean, and a count.",
+}
+
+CARD_MODES = ("full", "blinded", "anonymised")
+
+
+def blinded_description(name: str, catalogue: dict[str, FeatureGroup]) -> str:
+    """The block's description with provenance and mechanism hints removed."""
+    return BLINDED_DESCRIPTIONS.get(name, catalogue[name].description)
+
+
+def catalogue_card(
+    catalogue: dict[str, FeatureGroup],
+    anonymised: bool = False,
+    mode: str | None = None,
+) -> list[dict[str, Any]]:
+    """What the proposer is shown.  No labels, no scores, no column values.
+
+    `mode` is one of `CARD_MODES`; `anonymised=True` is the old spelling of
+    `mode="anonymised"`, so existing call sites are unaffected.
+    """
+    if mode is None:
+        mode = "anonymised" if anonymised else "full"
+    if mode not in CARD_MODES:
+        raise ValueError(f"mode must be one of {CARD_MODES}, got {mode!r}")
     cards = []
     for name, g in catalogue.items():
-        if anonymised:
+        if mode == "anonymised":
             cards.append(
                 {
                     "name": anonymise_name(name, catalogue),
                     "scope": g.scope,
                     "dim": g.dim,
                     "description": f"Annotation block of {g.dim} column(s) at {g.scope} scope.",
+                }
+            )
+        elif mode == "blinded":
+            cards.append(
+                {
+                    "name": g.name,
+                    "scope": g.scope,
+                    "dim": g.dim,
+                    "description": blinded_description(name, catalogue),
                 }
             )
         else:

@@ -231,6 +231,8 @@ Expert (K-locus $+$ RBP) & 80 & $0.082\pm0.011$ & 0.50 & 0.29 \\
 Full catalogue & 371 & $0.780\pm0.028$ & 0.25 & 0.98 \\
 Greedy forward & 14 & $0.558\pm0.040$ & 0.00 & 0.98 \\
 LLM, one shot (no critic) & 54 & $0.487\pm0.026$ & 0.00 & 0.98 \\
+Random search & 130 & $0.405\pm0.082$ & 0.25 & 0.92 \\
+LLM, anonymised catalogue & 63 & $0.394\pm0.071$ & 0.17 & 0.92 \\
 \textbf{LLM loop (ours)} & \textbf{30} & $\mathbf{0.792\pm0.040}$ & \textbf{0.00} & \textbf{0.98} \\
 \bottomrule
 \end{tabular}
@@ -258,15 +260,21 @@ arm, $\sim$50 on real data. Annotation uses Kaptive, PHANOTATE, PhageRBPdetect
 and DefenseFinder; splits are enforced by entity clustering. Code and results
 are public.\footnote{\url{https://github.com/hawey2/Phage}}
 
-\textbf{Preliminary results.} Real-data loaders are not yet written; to test
-the \emph{search procedure} first, we built a simulator with a planted
+\textbf{Preliminary results.} To test the \emph{search procedure} before the
+real panel was loadable, we built a simulator with a planted
 adsorption mechanism, two independent collections with disjoint
 RBP-family pools, and a 20-block, 371-column catalogue of six causal, five
 leaky and nine nuisance blocks, frozen before any arm ran. In
-Table~\ref{tab:prelim} the loop beats the expert sets, random search ($0.405$)
-and greedy forward at equal budget, selects no leaky block, and matches the
+Table~\ref{tab:prelim} the loop beats the expert sets, random search and
+greedy forward at equal budget, selects no leaky block, and matches the
 full catalogue with 30 of 371 columns; one-shot reaches 0.487, so critic
-feedback does the work. Caveats: proposals were replayed from a logged transcript, so
+feedback does the work. The anonymised-catalogue control is the sharpest of
+these: stripping the biology from the block names and descriptions, and
+changing nothing else, drops the loop to $0.394\pm0.071$, which is
+statistically indistinguishable from random search at $0.405\pm0.082$. What
+the procedure contributes is therefore the prior carried by the descriptions,
+not the search, which is the \mbox{``w/o Prior''} ablation of LLM-SR
+reproduced in a new domain. Caveats: proposals were replayed from a logged transcript, so
 there is no variance over LLM runs, and \emph{a simulator is not evidence about
 Klebsiella}: only that the procedure recovers a planted mechanism and rejects a
 shortcut.

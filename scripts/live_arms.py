@@ -56,7 +56,7 @@ def main() -> int:
     ap.add_argument("--world-seed", type=int, default=20261031)
     ap.add_argument("--bench-seed", type=int, default=7)
     ap.add_argument("--objective", default="val_gen")
-    ap.add_argument("--model", default="claude-opus-4-5")
+    ap.add_argument("--model", default="claude-opus-5-5")
     ap.add_argument("--temperature", type=float, default=0.8)
     ap.add_argument("--budget", type=int, default=BUDGET)
     ap.add_argument("--out", type=Path, default=None)

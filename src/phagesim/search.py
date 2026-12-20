@@ -73,15 +73,19 @@ class RandomProposer:
 
     name = "random"
 
-    def __init__(self, seed: int = 0, size_range: tuple[int, int] = (3, 8)) -> None:
+    def __init__(self, seed: int = 0, size_range: tuple[int, int] = (3, 8),
+                 groups: list[str] | None = None) -> None:
         self.rng = np.random.default_rng(seed)
         self.size_range = size_range
+        # Which catalogue to draw from; the real panel has nine blocks, not 20.
+        self.groups = list(groups) if groups else list(ALL_GROUPS)
 
     def propose(self, iteration: int, context: list[Record], n: int) -> list[dict[str, Any]]:
         out = []
         for _ in range(n):
-            k = int(self.rng.integers(self.size_range[0], self.size_range[1] + 1))
-            groups = list(self.rng.choice(ALL_GROUPS, size=k, replace=False))
+            k = int(self.rng.integers(self.size_range[0],
+                                      min(self.size_range[1], len(self.groups)) + 1))
+            groups = list(self.rng.choice(self.groups, size=k, replace=False))
             out.append({"groups": groups, "rationale": "random subset"})
         return out
 
@@ -93,7 +97,8 @@ class GreedyForwardProposer:
 
     name = "greedy_forward"
 
-    def __init__(self, seed: int = 0) -> None:
+    def __init__(self, seed: int = 0, groups: list[str] | None = None) -> None:
+        self.groups = list(groups) if groups else list(ALL_GROUPS)
         self.selected: list[str] = []
         self.best_value = -1.0
         self.rng = np.random.default_rng(seed)
@@ -103,7 +108,7 @@ class GreedyForwardProposer:
     def _refill(self) -> None:
         """Candidates still to try at the current `selected` state, in a seeded
         random order so the arm does not depend on catalogue ordering."""
-        remaining = [g for g in ALL_GROUPS if g not in self.selected]
+        remaining = [g for g in self.groups if g not in self.selected]
         self.rng.shuffle(remaining)
         self._queue = remaining
 
@@ -158,9 +163,18 @@ class AnthropicProposer:
 
     name = "llm_anthropic"
 
-    def __init__(self, model: str = "claude-opus-4-5", temperature: float = 0.8,
-                 anonymised: bool = False, card_mode: str | None = None) -> None:
+    def __init__(self, model: str = "claude-opus-5-5", temperature: float = 0.8,
+                 anonymised: bool = False, card_mode: str | None = None,
+                 cards: list[dict[str, Any]] | None = None,
+                 scoring_note: str | None = None) -> None:
         self.model, self.temperature, self.anonymised = model, temperature, anonymised
+        # `cards` overrides the simulator catalogue, so the same proposer runs
+        # against the real panel's nine blocks.  The caller builds them (and
+        # applies its own full/blinded/anonymised mode) before passing them in.
+        self.cards = cards
+        # Replaces the sentence stating what the objective holds out, which
+        # differs between the simulator and the real panel.
+        self.scoring_note = scoring_note
         # "full" | "blinded" | "anonymised"; None keeps the `anonymised` flag's
         # meaning, so existing call sites are unaffected.  "blinded" is the
         # middle ablation: block identities kept, provenance and mechanism
@@ -168,14 +182,19 @@ class AnthropicProposer:
         self.card_mode = card_mode
 
     def build_prompt(self, context: list[Record], n: int) -> str:
-        cards = catalogue_card(self.anonymised, mode=self.card_mode)
+        cards = self.cards if self.cards is not None else catalogue_card(
+            self.anonymised, mode=self.card_mode
+        )
+        scoring = self.scoring_note or (
+            "The model is scored by average precision on held-out bacterial LINEAGES, so a\n"
+            "block that identifies the lineage rather than the interaction will not help."
+        )
         lines = [
             "You are selecting features for a strain-level phage-host interaction model.",
             "Each pair is (bacterial strain genome, phage genome); the label is whether the",
             "phage lyses the strain. You choose which annotation blocks enter the model.",
             "",
-            "The model is scored by average precision on held-out bacterial LINEAGES, so a",
-            "block that identifies the lineage rather than the interaction will not help.",
+            scoring,
             "",
             "Catalogue:",
         ]
@@ -224,7 +243,7 @@ class AnthropicProposer:
 
 
 def run_search(
-    bench: Benchmark,
+    bench: Benchmark | None,
     proposer: Proposer,
     budget: int = 30,
     batch: int = 3,
@@ -234,16 +253,40 @@ def run_search(
     k_shot: int = 2,
     rng_seed: int = 0,
     on_record: Callable[[Record], None] | None = None,
+    score_fn: Callable[[list[str]], dict[str, Any]] | None = None,
+    critique_fn: Callable[[dict[str, Any]], str] | None = None,
+    valid_groups: list[str] | None = None,
 ) -> dict[str, Any]:
-    """Spend `budget` evaluator calls.  Test tiers are never touched here."""
+    """Spend `budget` evaluator calls.  Test tiers are never touched here.
+
+    By default the loop scores against the simulator benchmark.  Passing
+    `score_fn`, `critique_fn` and `valid_groups` swaps in another evaluator --
+    the real Klebsiella panel, or a deterministic mock -- without changing the
+    archive, the budget accounting or the proposers.  `score_fn` returns a
+    result dict carrying at least "groups" and "objective_value"; `critique_fn`
+    turns that into the text the proposer sees.
+    """
     rng = np.random.default_rng(rng_seed)
+    if score_fn is None and bench is None:
+        raise ValueError("run_search needs either a benchmark or a score_fn")
+    known = list(valid_groups) if valid_groups else list(ALL_GROUPS)
+
+    def _score(groups: list[str]) -> dict[str, Any]:
+        if score_fn is not None:
+            return score_fn(groups)
+        return evaluate(bench, groups, objective=objective)
+
+    def _critique(res: dict[str, Any]) -> str:
+        if critique_fn is not None:
+            return critique_fn(res)
+        return render(critique(bench, res, objective))
     archive = Archive(n_islands=n_islands)
     trajectory: list[Record] = []
     spent = 0
 
     seed_groups = seed_groups or ["host.k_locus_type", "phage.rbp_family"]
-    res = evaluate(bench, seed_groups, objective=objective)
-    rec = Record(0, res["groups"], res["objective_value"], render(critique(bench, res, objective)), "seed")
+    res = _score(seed_groups)
+    rec = Record(0, res["groups"], res["objective_value"], _critique(res), "seed")
     spent += 1
     for i in range(n_islands):
         archive.add(i, rec)
@@ -265,16 +308,16 @@ def run_search(
         for p in proposals:
             if spent >= budget:
                 break
-            groups = sorted({g for g in p["groups"] if g in ALL_GROUPS})
+            groups = sorted({g for g in p["groups"] if g in known})
             if not groups:
                 continue
-            res = evaluate(bench, groups, objective=objective)
+            res = _score(groups)
             spent += 1
             rec = Record(
                 iteration,
                 res["groups"],
                 res["objective_value"],
-                render(critique(bench, res, objective)),
+                _critique(res),
                 proposer.name,
                 p.get("rationale", ""),
             )
