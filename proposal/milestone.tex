@@ -37,13 +37,15 @@
 \printAffiliationsAndNotice{\textbf{Project category:} Life Sciences. \textbf{Deliverable 4:} Milestone.}
 
 \begin{abstract}
-Since the proposal we have moved the whole pipeline off the simulator and onto
-the real \emph{Klebsiella} panel, and the move changed two of our claims. The
+Since the proposal we have brought the whole pipeline onto the real
+\emph{Klebsiella} panel, and doing so changed two of our claims. The
 loop now runs end to end against a frozen scorer on 10{,}006 assayed
 (strain, phage) pairs, the single held-out both-unseen split was replaced by a
 cross-fitted $5\times5$ design that scores every pair out of fold, and the
 proposer was run live ten times rather than replayed from one logged
-transcript. Two findings came out of this: on the real panel every feature set
+transcript. The real panel carries the transfer result; the live runs stay on
+the planted-mechanism simulator, because that is the only place a leak rate is
+defined. Two findings came out of this: on the real panel every feature set
 we tried, expert or searched, falls to the base rate once both the strain and
 the phage are unseen, and in a blinded-description control the loop kept its
 accuracy while changing \emph{which} blocks it chose. We report the second as a
@@ -136,9 +138,8 @@ precision, AUROC, MCC, hit@5, per-fold scores and the column count. It cannot
 change the estimator, the splits, the threshold rule or the metric. The
 estimator is a gradient-boosted tree ensemble (200 iterations, learning rate
 $0.08$, 31 leaves, $L_2$ $1.0$, balanced class weights, fixed seed), chosen
-because the blocks are heterogeneous --- one-hot identity codes beside
-continuous profile scores --- and tree ensembles handle that mix without
-per-block scaling.
+because the blocks mix one-hot identity codes with continuous profile scores
+and tree ensembles take that mix without per-block scaling.
 
 \textbf{The catalogue is the object the LLM reasons over.} It now holds nine
 blocks and 235 columns on the real panel: capsule locus cluster and profile,
@@ -156,7 +157,21 @@ removed, the block reduced to a column count). The blinded mode is new since
 the proposal and exists to test whether the loop's refusal of shortcut blocks
 comes from reading the provenance line or from judging the biology.
 
-\textbf{The evaluation protocol was rebuilt.} The proposal's both-unseen tier
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_crossfit.png}
+\caption{The protocol change. Rows are capsule-cluster folds of the strains,
+columns are RBP-cluster folds of the phages, and a cell is the set of pairs
+whose strain lies in that row's fold and whose phage lies in that column's
+fold. The proposal scored one cell with a model trained on the rest; we now fit
+all 25 and score every cell with the one model that saw neither its row nor its
+column. The positive count behind the both-unseen estimate rises from four to
+333.}
+\label{fig:crossfit}
+\end{figure}
+
+\textbf{The evaluation protocol was rebuilt} (Figure~\ref{fig:crossfit}). The
+proposal's both-unseen tier
 was a single held-out block of 529 pairs with four positives. We replaced it
 with cross-fitting: strains are grouped into five capsule-cluster folds and
 phages into five RBP-cluster folds, every one of the 25 combinations is fitted,
@@ -196,15 +211,25 @@ Figure~\ref{fig:regimes} and Table~\ref{tab:regimes} give the four regimes for
 five fixed feature sets. Under random pairs the mechanism and profile blocks
 reach AP $0.55$ and $0.54$; under unseen hosts they fall to $0.20$ and $0.23$;
 under unseen phages all five sets are at $0.04$--$0.07$ against a base rate of
-$0.033$; under both unseen they are indistinguishable from it. Two readings are
-worth separating. The first is that the host axis is the easier one for these
-blocks, which is expected --- capsule typing is a strong host-side signal. The
-second is that \emph{the blocks we catalogued carry almost nothing about a
-phage we have not seen}. Given \citet{noonan2026genophi}, the honest conclusion
-is about our catalogue, not about the task: a feature set rich enough to cross
-the phage axis exists, and ours is not it. Adding blocks is therefore the
-highest-value remaining work, and it is work on the lower tier, not the upper
-one.
+$0.033$; under both unseen they are indistinguishable from it, and the 25 folds behind
+each of those numbers straddle the base rate individually
+(Figure~\ref{fig:folds}). That the host axis is the easier one is
+expected --- capsule typing is a strong host-side signal. The point is the
+other axis: \emph{the blocks we catalogued carry almost nothing about a phage
+we have not seen}. Given \citet{noonan2026genophi} the honest conclusion is
+about our catalogue, not the task --- a feature set rich enough to cross the
+phage axis exists and ours is not it --- so adding blocks is the
+highest-value remaining work, and it is work on the lower tier.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_folds.png}
+\caption{The 25 cross-fitted folds behind each both-unseen number of
+Table~\ref{tab:regimes}; the bar is the pooled estimate. Individual folds run
+from $0.008$ to $0.10$ and straddle the base rate in every arm, which is the
+concrete reason a single held-out block could not have settled this question.}
+\label{fig:folds}
+\end{figure}
 
 \begin{table}[t]
 \centering\footnotesize
@@ -229,11 +254,17 @@ All nine blocks          & 235 & 0.374 & 0.054 & 0.057 & 0.034 \\
 
 \textbf{Result 2: the proposer was run live, and it is stable.} The proposal's
 error bars were spreads over four simulated worlds with proposals replayed from
-one logged transcript, which is not variance over LLM runs. We ran the proposer
-live five times with full cards, 19 evaluator calls per run. Both-unseen AUPR
-was $0.807\pm0.006$, with leak rate $0.00$ in all five runs and selections of
-16 to 44 columns. Run-to-run variance is an order of magnitude below the spread
-across worlds, so the headline is not an artefact of one transcript.
+one logged transcript, which is not variance over LLM runs. We therefore ran
+the proposer live five times with full cards, 19 evaluator calls per run.
+\emph{These live runs are on the planted-mechanism simulator, not on the
+Klebsiella panel}: the simulator is where the causal, partly causal and
+shortcut blocks are known by construction, so it is the only place a leak rate
+can be measured at all. T3 AUPR on the simulator's independent collection was
+$0.807\pm0.006$, with leak rate $0.00$ in all five runs, at 16 to 44 selected
+columns. Run-to-run variance is an order of magnitude below the spread across
+worlds, so the headline is not an artefact of one transcript. It is also flat
+in the size of the selected set (Figure~\ref{fig:parsimony}): from 5 columns to
+83, every live run scores above the 371-column full catalogue.
 
 \begin{figure*}[t]
 \centering
@@ -258,7 +289,12 @@ identity and its encoding, and loses its provenance (Figure~\ref{fig:cards}).
 Over five live runs the blinded arm scored $0.817\pm0.005$, slightly
 \emph{higher} than the full-card arm, while leak rate rose from zero in five of
 five to zero in three of five, $0.12$ and $0.11$ in the other two. Both leaking
-runs took the RBP-family identity code. We report this as a
+runs took the RBP-family identity code. Figure~\ref{fig:blocks} shows the
+shift block by block against the planted truth: both arms concentrate on the
+causal and partly causal blocks, both ignore the other four shortcut blocks
+entirely, and the one block whose selection moves is the RBP-family code.
+Figure~\ref{fig:power} says what it would take to call this an effect. We
+report it as a
 \emph{pre-registered direction confirmed at low power}, not as an established
 effect: $2/5$ against $0/5$ is Fisher $p=0.44$, and separating these rates at
 $p<0.05$ needs roughly twelve runs per arm. What the arm does already establish
@@ -267,6 +303,35 @@ is a dissociation: blinding leaves accuracy untouched and changes only
 than score. Until the larger run is in, the leak claim is stated conditionally
 and we do not claim the refusal is the model's judgement alone.
 
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_blocks.png}
+\caption{Which catalogue blocks the ten live runs selected, grouped by the role
+the simulator planted for them. Neither arm took any of the other four shortcut
+blocks; the only block whose selection moves is the RBP-family identity code,
+taken by two of five blinded runs and by none of the full-card runs.}
+\label{fig:blocks}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_parsimony.png}
+\caption{Accuracy against the size of the selected set, one point per live run.
+The loop reaches the same score at 5 columns as at 83, and every run beats the
+371-column full catalogue (dashed).}
+\label{fig:parsimony}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_power.png}
+\caption{Two-sided Fisher exact $p$ for the leak comparison as a function of
+runs per arm, holding the rates we observed (none of $n$ against $0.4n$ of
+$n$). At the five runs per arm we have, $p=0.44$; the curve first clears
+$0.05$ at twelve. The sawtooth is the rounding of $0.4n$ to whole runs.}
+\label{fig:power}
+\end{figure}
+
 \textbf{What is not done, stated plainly.} The negative control specified in our
 literature audit --- a generic, mechanism-free prompt against the catalogue
 prompt --- is implemented but has not been run. The second panel
@@ -274,9 +339,13 @@ prompt --- is implemented but has not been run. The second panel
 two panels cannot be done yet. The second proposer model is blocked on a
 credential: the key available to us is an OpenAI key, so every live number in
 this report is one model family, and we cannot yet separate ``the loop works''
-from ``this model works''. The simulator table from the proposal still stands
-as a procedure check and is not repeated here; a simulator is not evidence
-about \emph{Klebsiella}.
+from ``this model works''. And the split between the two platforms is a
+limitation in itself: the four-regime result is real-panel and carries no leak
+rate, while the leak and blinding results are simulator and are not evidence
+about \emph{Klebsiella}. Carrying the blinding control onto the real panel
+needs a leak definition there, which we have
+(\texttt{host.k\_locus\_cluster} and \texttt{phage.rbp\_family}) but have not
+yet run.
 
 \section{Acknowledgement / Update}
 

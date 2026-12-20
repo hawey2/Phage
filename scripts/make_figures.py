@@ -38,22 +38,32 @@ SLOT = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac",
 STATUS = {"good": "#0aac23", "warning": "#fbb315",
           "serious": "#f18a59", "critical": "#dc3c3d"}
 
+# The ICML 2026 body face is Times. One style block for every figure, so the
+# whole set reads as one system and matches the paper it sits in.
+COLUMN = 3.30   # inches, one ICML column
+PAGE = 6.90     # inches, both columns
+
 plt.rcParams.update({
     "figure.facecolor": SURFACE,
     "axes.facecolor": SURFACE,
     "savefig.facecolor": SURFACE,
-    "font.family": "DejaVu Sans",
-    "font.size": 8.5,
+    "font.family": "serif",
+    "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
+    "mathtext.fontset": "stix",
+    "font.size": 8.0,
     "text.color": INK,
+    "axes.labelsize": 8.0,
     "axes.labelcolor": INK,
     "axes.edgecolor": AXIS,
+    "xtick.labelsize": 7.5,
+    "ytick.labelsize": 7.5,
     "xtick.color": INK2,
     "ytick.color": INK2,
-    "axes.titlesize": 9.5,
+    "axes.titlesize": 8.5,
     "axes.titleweight": "bold",
     "axes.titlecolor": INK,
     "legend.frameon": False,
-    "legend.fontsize": 8,
+    "legend.fontsize": 7.5,
 })
 
 
@@ -75,7 +85,7 @@ def recess(ax, *, y=True, x=False):
 # =============================================================================
 
 def fig_stage_tracker(path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(7.0, 4.0))
+    fig, ax = plt.subplots(figsize=(PAGE, 4.0))
     ax.set_xlim(0, 100)
     ax.set_ylim(0, 61)
     ax.axis("off")
@@ -188,7 +198,7 @@ REGIME_LABEL = ["Random\npairs", "Unseen\nhost", "Unseen\nphage", "Both\nunseen"
 def fig_regimes(path: Path) -> None:
     data = json.loads((RESULTS / "regimes.json").read_text())
     base = data["base_rate"]
-    fig, ax = plt.subplots(figsize=(3.45, 2.95))
+    fig, ax = plt.subplots(figsize=(COLUMN, 2.85))
     recess(ax)
 
     xs = range(len(REGIMES))
@@ -201,8 +211,8 @@ def fig_regimes(path: Path) -> None:
                 label=ARM_LABEL[arm], zorder=3)
 
     ax.axhline(base, color=INK2, linewidth=1.0, linestyle=(0, (3, 2)), zorder=2)
-    ax.text(0.5, base + 0.028, f"base rate {base:.3f}", fontsize=7.0,
-            color=INK2, va="bottom", ha="center")
+    ax.text(-0.5, base + 0.008, f"base rate {base:.3f}", fontsize=7.0,
+            color=INK2, va="bottom", ha="left")
 
     # direct labels at the left end, where the arms are separated
     nudge = {"profiles_only": 0.012, "mechanism_only": -0.016,
@@ -236,7 +246,7 @@ def fig_cards(path: Path) -> None:
     blind = json.loads((RESULTS / "live_blinded_openai.json").read_text())
     arms = [("Full cards", full, SLOT[0]), ("Blinded cards", blind, SLOT[1])]
 
-    fig, axes = plt.subplots(1, 2, figsize=(7.0, 2.6),
+    fig, axes = plt.subplots(1, 2, figsize=(PAGE, 2.6),
                              gridspec_kw={"width_ratios": [1.0, 1.15]})
 
     # -- left: both-unseen AUPR, every run shown ------------------------------
@@ -259,7 +269,7 @@ def fig_cards(path: Path) -> None:
     ax.set_xticklabels([a[0] for a in arms])
     ax.set_xlim(-0.6, 1.6)
     ax.set_ylim(0.796, 0.830)
-    ax.set_ylabel("Both-unseen AUPR (T3)")
+    ax.set_ylabel("simulator T3 AUPR")
     ax.set_title("Blinding the cards cost no accuracy\n(bar = mean, dots = the 5 runs)",
                  loc="left")
 
@@ -310,9 +320,275 @@ def fig_cards(path: Path) -> None:
     plt.close(fig)
 
 
+# =============================================================================
+# Figure 4 -- the evaluation protocol we replaced, and the one we use now
+# =============================================================================
+
+def fig_crossfit(path: Path) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(COLUMN, 2.05))
+    scored = "#cfe3fa"
+    train = "#f2f2f2"
+
+    def grid(ax, scored_cells, title, caption):
+        for i in range(5):
+            for j in range(5):
+                on = (i, j) in scored_cells
+                ax.add_patch(mpatches.Rectangle(
+                    (j, 4 - i), 0.92, 0.92,
+                    facecolor=scored if on else train,
+                    edgecolor=SLOT[0] if on else AXIS,
+                    linewidth=0.7 if on else 0.5))
+        ax.set_xlim(-0.15, 5.05)
+        ax.set_ylim(-0.95, 5.35)
+        ax.set_aspect("equal")
+        ax.axis("off")
+        ax.set_title(title, loc="left", fontsize=8.0)
+        ax.text(2.45, -0.35, caption, fontsize=7.2, color=INK, ha="center",
+                va="top", linespacing=1.4)
+
+    grid(axes[0], {(4, 4)}, "Proposal: one held-out block",
+         "1 fit\n529 pairs, 4 positives")
+    grid(axes[1], {(i, j) for i in range(5) for j in range(5)},
+         "Now: cross-fitted",
+         "25 fits\n10,006 pairs, 333 positives")
+
+    for ax in axes:
+        ax.text(-0.35, 2.35, "host folds", fontsize=7.0, color=INK2,
+                rotation=90, va="center", ha="center")
+        ax.text(2.45, 5.12, "phage folds", fontsize=7.0, color=INK2,
+                ha="center", va="bottom")
+
+    handles = [
+        mpatches.Patch(facecolor=scored, edgecolor=SLOT[0], linewidth=0.7,
+                       label="scored out of fold"),
+        mpatches.Patch(facecolor=train, edgecolor=AXIS, linewidth=0.5,
+                       label="never scored"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=2,
+               bbox_to_anchor=(0.5, -0.07), handlelength=1.1,
+               handletextpad=0.4, columnspacing=1.4)
+
+    fig.tight_layout(w_pad=1.0)
+    fig.savefig(path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+# =============================================================================
+# Figure 5 -- which blocks the live runs took, against the planted truth
+# =============================================================================
+
+ROLE_COLOUR = {"causal": SLOT[5], "partly causal": SLOT[2],
+               "lineage shortcut": STATUS["critical"], "neutral": "#9a9a9a"}
+
+
+def _planted_roles() -> tuple[list[str], dict[str, str]]:
+    import sys
+    sys.path.insert(0, str(ROOT / "src"))
+    from phagesim import catalogue as cat
+    from phagesim.simulate import make_world
+
+    truth = make_world(20261031)["A"].truth
+    role = {}
+    for g in cat.ALL_GROUPS:
+        if g in truth["causal_groups"]:
+            role[g] = "causal"
+        elif g in truth["partly_causal_groups"]:
+            role[g] = "partly causal"
+        elif g in truth["leaky_groups"]:
+            role[g] = "lineage shortcut"
+        else:
+            role[g] = "neutral"
+    return list(cat.ALL_GROUPS), role
+
+
+def fig_blocks(path: Path) -> None:
+    from collections import Counter
+
+    groups, role = _planted_roles()
+    counts = {}
+    for key, fname in (("full", "live_full_openai.json"),
+                       ("blinded", "live_blinded_openai.json")):
+        d = json.loads((RESULTS / fname).read_text())
+        c = Counter()
+        for r in d["runs"]:
+            c.update(r["groups"])
+        counts[key] = c
+
+    order = ["causal", "partly causal", "lineage shortcut", "neutral"]
+    taken = [g for g in groups if counts["full"][g] or counts["blinded"][g]]
+
+    # lay the blocks out bottom-up, grouped by their planted role
+    rows, bands, y = [], [], 0.0
+    for r in reversed(order):
+        members = sorted((g for g in taken if role[g] == r),
+                         key=lambda g: counts["full"][g] + counts["blinded"][g])
+        if not members:
+            continue
+        y0 = y
+        for g in members:
+            rows.append((y, g))
+            y += 1.0
+        bands.append((r, y0, y - 1.0))
+        y += 0.9
+
+    fig, ax = plt.subplots(figsize=(COLUMN, 3.05))
+    recess(ax, y=False, x=True)
+    h = 0.36
+    for yy, g in rows:
+        ax.barh(yy + h / 2, counts["full"][g], height=h, color=SLOT[0],
+                edgecolor=SURFACE, linewidth=0.8, zorder=3)
+        ax.barh(yy - h / 2, counts["blinded"][g], height=h, color=SLOT[1],
+                edgecolor=SURFACE, linewidth=0.8, zorder=3)
+
+    for label, y0, y1 in bands:
+        ax.text(6.55, (y0 + y1) / 2, label.replace(" ", "\n"), fontsize=7.0,
+                color=INK2, ha="right", va="center", style="italic",
+                linespacing=1.3)
+        ax.plot([5.55, 5.55], [y0 - 0.45, y1 + 0.45], color=AXIS,
+                linewidth=0.9, solid_capstyle="butt", zorder=2)
+
+    ax.set_yticks([yy for yy, _ in rows])
+    ax.set_yticklabels([g.split(".", 1)[1].replace("_", " ") for _, g in rows],
+                       fontsize=7.0, color=INK)
+    ax.set_ylim(-0.9, rows[-1][0] + 0.9)
+    ax.set_xlim(0, 6.6)
+    ax.set_xticks(range(6))
+    ax.set_xlabel("runs that selected the block (of 5)")
+    ax.set_title("Blinding changed which blocks were taken,\nnot how many",
+                 loc="left")
+
+    handles = [mpatches.Patch(color=SLOT[0], label="full cards"),
+               mpatches.Patch(color=SLOT[1], label="blinded cards")]
+    fig.legend(handles=handles, loc="lower center", bbox_to_anchor=(0.5, -0.05),
+               ncol=2, handlelength=1.1, handletextpad=0.4, columnspacing=1.6)
+    fig.tight_layout()
+    fig.savefig(path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+# =============================================================================
+# Figure 6 -- accuracy against the size of the selected set
+# =============================================================================
+
+def fig_parsimony(path: Path) -> None:
+    fig, ax = plt.subplots(figsize=(COLUMN, 2.35))
+    recess(ax)
+    for (fname, label, col) in (("live_full_openai.json", "full cards", SLOT[0]),
+                                ("live_blinded_openai.json", "blinded cards",
+                                 SLOT[1])):
+        d = json.loads((RESULTS / fname).read_text())
+        xs = [r["dim"] for r in d["runs"]]
+        ys = [r["t3_unseen_collection"]["aupr"] for r in d["runs"]]
+        ax.plot(xs, ys, linestyle="", marker="o", markersize=5.5, color=col,
+                markeredgecolor=SURFACE, markeredgewidth=1.0, label=label,
+                zorder=3)
+
+    ax.axhline(0.780, color=INK2, linewidth=1.0, linestyle=(0, (3, 2)), zorder=2)
+    ax.text(88, 0.7815, "full catalogue, 371 columns (0.780)", fontsize=7.0,
+            color=INK2, ha="right", va="bottom")
+    ax.set_xlim(0, 92)
+    ax.set_ylim(0.775, 0.828)
+    ax.set_xlabel("columns in the selected set")
+    ax.set_ylabel("simulator T3 AUPR")
+    ax.set_title("Accuracy is flat from 5 to 83 columns", loc="left")
+    ax.legend(loc="lower left", handletextpad=0.3, borderpad=0.2)
+    fig.tight_layout()
+    fig.savefig(path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+# =============================================================================
+# Figure 7 -- the 25 both-unseen folds behind each real-panel number
+# =============================================================================
+
+def fig_folds(path: Path) -> None:
+    import random
+
+    data = json.loads((RESULTS / "regimes.json").read_text())
+    base = data["base_rate"]
+    fig, ax = plt.subplots(figsize=(COLUMN, 2.45))
+    recess(ax)
+    rng = random.Random(0)
+    for i, arm in enumerate(ARM_ORDER):
+        reg = data["arms"][arm]["regimes"]["both"]
+        vals = reg["fold_scores"]
+        xs = [i + rng.uniform(-0.22, 0.22) for _ in vals]
+        ax.plot(xs, vals, linestyle="", marker="o", markersize=3.2,
+                color=SLOT[i], alpha=0.75, markeredgewidth=0, zorder=3)
+        ax.plot([i - 0.33, i + 0.33], [reg["ap"], reg["ap"]], color=SLOT[i],
+                linewidth=2.0, solid_capstyle="round", zorder=4)
+
+    ax.axhline(base, color=INK2, linewidth=1.0, linestyle=(0, (3, 2)), zorder=2)
+    ax.text(4.72, base, f"base rate\n{base:.3f}", fontsize=7.0,
+            color=INK2, ha="left", va="center", linespacing=1.3)
+    ax.set_xticks(range(len(ARM_ORDER)))
+    ax.set_xticklabels([ARM_LABEL[a].replace(" (PhageHostLearn)", "")
+                        .replace(" ", "\n", 1) for a in ARM_ORDER],
+                       fontsize=7.0)
+    ax.set_xlim(-0.6, 5.65)
+    ax.set_ylim(0, 0.105)
+    ax.set_ylabel("average precision")
+    ax.set_title("Each both-unseen number is 25 folds;\nthe folds straddle the base rate",
+                 loc="left")
+    fig.tight_layout()
+    fig.savefig(path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
+# =============================================================================
+# Figure 8 -- how many runs per arm the leak comparison needs
+# =============================================================================
+
+def fig_power(path: Path) -> None:
+    from scipy.stats import fisher_exact
+
+    ns = list(range(5, 21))
+    ps = []
+    for n in ns:
+        k = round(0.4 * n)
+        ps.append(fisher_exact([[k, n - k], [0, n]])[1])
+
+    fig, ax = plt.subplots(figsize=(COLUMN, 2.35))
+    recess(ax)
+    ax.plot(ns, ps, color=SLOT[0], linewidth=1.8, marker="o", markersize=3.4,
+            markeredgewidth=0, zorder=3)
+    ax.axhline(0.05, color=STATUS["critical"], linewidth=1.0,
+               linestyle=(0, (3, 2)), zorder=2)
+    ax.text(20, 0.056, "$p = 0.05$", fontsize=7.0, color=STATUS["critical"],
+            ha="right", va="bottom")
+
+    for n, note, dy in ((5, "now: $p=0.44$", 0.03), (12, "$p=0.037$", 0.05)):
+        pv = ps[ns.index(n)]
+        ax.plot([n], [pv], marker="o", markersize=6.5, color=STATUS["critical"],
+                markeredgecolor=SURFACE, markeredgewidth=1.2, zorder=4)
+        ax.annotate(note, xy=(n, pv), xytext=(n + 0.6, pv + dy),
+                    fontsize=7.2, color=INK,
+                    arrowprops=dict(arrowstyle="-", color=INK2, linewidth=0.7))
+
+    ax.set_xlim(4.4, 20.6)
+    ax.set_ylim(0, 0.52)
+    ax.set_xticks([5, 8, 11, 14, 17, 20])
+    ax.set_xlabel("live runs per arm")
+    ax.set_ylabel("Fisher exact $p$ (two-sided)")
+    ax.set_title("The leak comparison needs about\ntwelve runs per arm", loc="left")
+    ax.text(10.4, 0.44, "holding the observed rates,\n0 of $n$ against 0.4$n$ of $n$",
+            fontsize=7.0, color=INK2, va="top")
+    fig.tight_layout()
+    fig.savefig(path, dpi=300, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
-    fig_stage_tracker(FIGDIR / "fig_stages.png")
-    fig_regimes(FIGDIR / "fig_regimes.png")
-    fig_cards(FIGDIR / "fig_cards.png")
-    for name in ("fig_stages.png", "fig_regimes.png", "fig_cards.png"):
+    made = {
+        "fig_stages.png": fig_stage_tracker,
+        "fig_regimes.png": fig_regimes,
+        "fig_cards.png": fig_cards,
+        "fig_crossfit.png": fig_crossfit,
+        "fig_blocks.png": fig_blocks,
+        "fig_parsimony.png": fig_parsimony,
+        "fig_folds.png": fig_folds,
+        "fig_power.png": fig_power,
+    }
+    for name, fn in made.items():
+        fn(FIGDIR / name)
         print("wrote", FIGDIR / name)
