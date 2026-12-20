@@ -178,3 +178,88 @@ All identifiers resolved 2026-12-20.
 | Benchmark review, strain-level phage–host AI | Brief. Bioinform. 27(1):bbag085 |
 | PhageMind, meta-learning across genera | Bioinformatics 42(S1):btag262 |
 | HostBuster / PhageHost ensemble | Cell Reports 2026 — DOI to verify |
+
+---
+
+# Reassessment, 2026-12-20, after the live runs
+
+Ten live runs finished after the assessment above was written: five with full
+block descriptions, five blinded. They move two scores, and they move the
+*reason* for one of them more than the number.
+
+| Axis | Was | Now | Why it moved |
+| --- | ---: | ---: | --- |
+| Method novelty, ML venue standard | 3/10 | **4/10** | A graded description ablation with a selection-versus-score dissociation; no occupant found |
+| Biological novelty | 2/10 | 2/10 | Unchanged; still no working predictor and no bench-confirmed determinant |
+| Evaluation-protocol novelty | 6/10 | 6/10 | Unchanged; the cross-fit is still the single strongest piece |
+| Robustness of the leak claim | assumed solid | **weakened** | Leak 0.00 is conditional on our wording, and the test is underpowered |
+
+## What the runs changed
+
+The milestone called leak rate 0.00 "the most robust number here", on the
+grounds that it measures which blocks were chosen and so is untouched by the
+replay caveat. That reasoning was right about the replay and wrong about the
+catalogue: the number is conditional on descriptions we wrote. Blinding moves
+two runs of five to selecting `phage.rbp_family`, the block the audit named in
+advance. At Fisher p = 0.44 this is a direction, not a finding, and settling it
+needs about twelve runs per arm.
+
+Against that loss, the arm bought something better. **Blinding changes which
+blocks are selected without changing the score** (T3 0.817 blinded against
+0.807 full, Mann-Whitney p = 0.027, in favour of blinded). Set beside the
+anonymised arm, which destroys the score (0.394 against 0.792), there are now
+three rungs with two separable effects:
+
+| Rung | Block identity | Provenance and role | Score | What is selected |
+| --- | --- | --- | --- | --- |
+| full | kept | kept | 0.807 | no shortcut blocks |
+| blinded | kept | removed | 0.817 | shortcut in 2 of 5 runs |
+| anonymised | removed | removed | 0.394 | shortcut in some runs |
+
+Read down the table: removing *what a block is* destroys the score, while
+removing *how it was computed* leaves the score alone and changes only the
+choice. That is a cleaner statement than either arm alone, and it answers a
+limitation the causal-discovery literature states but does not resolve --- DMCD
+observes that stripping descriptions cannot separate memorisation from
+reasoning because names carry semantics too, and this three-rung design is one
+way to pull those apart.
+
+A search for prior work on graded description ablations with a
+selection-versus-accuracy dissociation returned nothing that occupies it. That
+is a weak negative --- one search --- but it is the same standard applied to
+our own claims elsewhere in this document.
+
+## Revised ranking of what is ours
+
+1. **The cross-fitted both-unseen protocol.** Unchanged at the top.
+2. **The three-rung description ablation and its dissociation.** Promoted from
+   fourth. It is small, it is cheap, it generalises past this domain, and it
+   now has a pre-registered prediction attached that named the right block.
+3. **"Adding identity features is harmful, not neutral"** under cross-fitting.
+4. **Leak rate as a selection-quality metric** --- demoted. The runs also show
+   it is not a transfer predictor: the two leaking runs scored 0.819 and 0.818,
+   among the highest of any run.
+5. **The phage-versus-host asymmetry.** Unchanged: promising, unsupportable as
+   stated, one catalogue away.
+
+## What this does to the venue judgement
+
+Nothing, and that is worth saying plainly. The ceiling is still a strong
+workshop paper or a solid Bioinformatics submission, for the same reason as
+before: the machine learning is a known recipe and the biology has no positive
+result yet. But the *spine* of the paper should now change. It is no longer
+"an LLM selects better feature sets". It is:
+
+> In a domain where the shortcut features are known by construction, we vary
+> what the proposer is told in three graded steps and measure selection and
+> accuracy separately. Accuracy depends on knowing what each block is;
+> shortcut avoidance depends on knowing how it was computed. Both are
+> properties of the catalogue, not of the model.
+
+That claim is defensible, it is measured rather than asserted, it survives the
+negative real-data result, and it does not require the loop to beat anything.
+
+## Immediate consequence
+
+Seven more runs per arm, before the claim is written anywhere. It is the
+cheapest open item in the project and currently the one with the most leverage.
