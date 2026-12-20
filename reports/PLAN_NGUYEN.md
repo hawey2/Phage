@@ -268,8 +268,15 @@ Neither placeholder can be resolved from the repository.
    Two of five blinded runs select `phage.rbp_family` — exactly the block the
    G5 audit predicted, the one whose unblinded description names the 80%
    clustering threshold that makes it an identity code. The affinity blocks
-   are refused in both arms. So the leak-0.00 headline is **conditional on our
-   wording**, and about half of the refusal was handed to the model by us.
+   are refused in both arms.
+
+   **This is underpowered and must not be written up as established.** Two of
+   five against none of five is Fisher exact p = 0.44. At the same rates it
+   takes about twelve runs per arm to reach p < 0.05 (12/arm: p = 0.037;
+   15/arm: p = 0.017). What the run gives is a pre-registered direction
+   confirmed, on the exact block named in advance — worth something, because
+   the prediction preceded the data, but not a result yet. Run seven more per
+   arm before any claim goes in a paper.
 
    Two further readings. Blinding did not cost accuracy (0.817 against 0.807),
    so the descriptions buy block *choice*, not score. And the two leaking runs

@@ -277,8 +277,19 @@ behind it", which is itself a hint that the block is an empirical lookup, so
 this is not a clean negative: a stricter blinding would remove that phrase
 too, and should, before the result is reported.
 
-**What this does to the headline.** Leak rate 0.00 is no longer attributable
-to the model alone. The honest claim is conditional: the loop declines
+**Power, before anything else.** Two leaking runs of five against none of
+five is Fisher exact p = 0.44. This does not establish the effect. It
+confirms a direction that was predicted in advance, on the specific block
+predicted, which is worth more than an unplanned observation of the same size
+but is still not a result. Reaching p < 0.05 at these rates needs roughly
+twelve runs per arm. The difference in T3 does reach significance
+(Mann-Whitney p = 0.027), in the direction of blinding being slightly
+*better*, which is the dissociation worth reporting: descriptions change what
+is selected without changing what is scored.
+
+**What this does to the headline, provisionally.** Leak rate 0.00 can no
+longer be attributed to the model alone without the larger run. The honest
+claim is conditional: the loop declines
 lineage shortcuts when the catalogue documents how each block is computed,
 and roughly half that refusal is carried by our wording. This weakens
 "the loop avoids shortcuts" and strengthens a different claim --- that

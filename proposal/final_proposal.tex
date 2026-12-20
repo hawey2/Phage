@@ -393,14 +393,21 @@ proposer could decline them by reading the description rather than by
 judging the biology. We tested this with a blinded arm: each block keeps its
 name, its biological identity and its encoding, and loses its provenance and
 any statement of its role. Over five live runs the blinded arm scores
-$0.817\pm0.005$, no worse, but leak rate rises from 0.00 to a mean of 0.05 ---
-and the blocks it starts selecting are the RBP-family identity code, in two
-runs of five, which is precisely the block whose unblinded description gave
-the answer away. We therefore state the leak result as conditional: the loop
-declines lineage shortcuts \emph{when the catalogue documents how each block
-is computed}, and roughly half of that refusal is carried by our wording
-rather than by the model. Writing informative descriptions is part of the
-method, not a neutral choice, and this is the measurement that shows it. And \emph{a simulator is
+$0.817\pm0.005$, slightly \emph{higher} than the full-description arm
+(Mann--Whitney $p=0.027$), while leak rate rises from 0.00 in five of five to
+0.00 in three of five, 0.12 and 0.11 in the other two. Both leaking runs
+select the RBP-family identity code, which is the block whose unblinded
+description names the clustering threshold that gives it away, and which the
+audit named in advance as the one at risk. We report this as a
+\emph{pre-registered direction confirmed at low power}, not as an
+established effect: two of five against none of five is Fisher $p=0.44$, and
+separating these rates at $p<0.05$ needs about twelve runs per arm, which we
+will run. What the arm already establishes is a dissociation: blinding leaves
+accuracy untouched and changes only \emph{which} blocks are chosen, so the
+descriptions buy block choice rather than score. Until the larger run is in,
+the leak result is stated conditionally --- the loop declines lineage
+shortcuts when the catalogue documents how each block is computed --- and we
+do not claim the refusal is the model's alone. And \emph{a simulator is
 not evidence about Klebsiella}: it shows only that the procedure recovers a
 planted mechanism and rejects a known shortcut.
 
