@@ -1,0 +1,86 @@
+\begin{thebibliography}{11}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Abhyankar et~al.(2025)Abhyankar, Shojaee, and
+  Reddy]{abhyankar2025llmfe}
+Abhyankar, N., Shojaee, P., and Reddy, C.~K.
+\newblock {LLM-FE}: Automated feature engineering for tabular data with {LLM}s
+  as evolutionary optimizers.
+\newblock \emph{arXiv preprint arXiv:2503.14434}, 2025.
+
+\bibitem[Boeckaerts et~al.(2024)Boeckaerts, Stock, Ferriol-Gonz{\'a}lez,
+  et~al.]{boeckaerts2024}
+Boeckaerts, D., Stock, M., Ferriol-Gonz{\'a}lez, C., et~al.
+\newblock Prediction of {Klebsiella} phage-host specificity at the strain
+  level.
+\newblock \emph{Nature Communications}, 15\penalty0 (1):\penalty0 4355, 2024.
+
+\bibitem[Gaborieau et~al.(2024)Gaborieau, Vaysset, Tesson,
+  et~al.]{gaborieau2024}
+Gaborieau, B., Vaysset, H., Tesson, F., et~al.
+\newblock Prediction of strain level phage--host interactions across the
+  {Escherichia} genus using only genomic information.
+\newblock \emph{Nature Microbiology}, 9\penalty0 (11):\penalty0 2847--2861,
+  2024.
+
+\bibitem[Hollmann et~al.(2023)Hollmann, M{\"u}ller, and Hutter]{hollmann2023}
+Hollmann, N., M{\"u}ller, S., and Hutter, F.
+\newblock Large language models for automated data science: Introducing {CAAFE}
+  for context-aware automated feature engineering.
+\newblock In \emph{Advances in Neural Information Processing Systems
+  (NeurIPS)}, 2023.
+
+\bibitem[Pahikkala et~al.(2015)Pahikkala, Airola, Pietil{\"a},
+  et~al.]{pahikkala2015}
+Pahikkala, T., Airola, A., Pietil{\"a}, S., et~al.
+\newblock Toward more realistic drug--target interaction predictions.
+\newblock \emph{Briefings in Bioinformatics}, 16\penalty0 (2):\penalty0
+  325--337, 2015.
+
+\bibitem[Penad{\'e}s et~al.(2025)Penad{\'e}s, Gottweis, He,
+  et~al.]{penades2025}
+Penad{\'e}s, J.~R., Gottweis, J., He, L., et~al.
+\newblock {AI} mirrors experimental science to uncover a mechanism of gene
+  transfer crucial to bacterial evolution.
+\newblock \emph{Cell}, 188\penalty0 (23):\penalty0 6654--6665, 2025.
+
+\bibitem[Rothschild-Rodriguez et~al.(2025)Rothschild-Rodriguez, Lambon,
+  Kushwaha, et~al.]{klebphacol2025}
+Rothschild-Rodriguez, D., Lambon, K.~S., Kushwaha, S.~K., et~al.
+\newblock {KlebPhaCol}: a community-driven resource for {Klebsiella} research
+  identified a novel phage family.
+\newblock \emph{Nucleic Acids Research}, 53\penalty0 (21):\penalty0 gkaf1122,
+  2025.
+
+\bibitem[Shang et~al.(2025)Shang, Peng, Guan, et~al.]{shang2025}
+Shang, J., Peng, C., Guan, J., et~al.
+\newblock From genomic signals to prediction tools: a critical feature analysis
+  and rigorous benchmark for phage--host prediction.
+\newblock \emph{Briefings in Bioinformatics}, 26\penalty0 (6):\penalty0
+  bbaf626, 2025.
+
+\bibitem[Shojaee et~al.(2025)Shojaee, Meidani, Gupta, et~al.]{shojaee2025llmsr}
+Shojaee, P., Meidani, K., Gupta, S., et~al.
+\newblock {LLM-SR}: Scientific equation discovery via programming with large
+  language models.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2025.
+
+\bibitem[Wei et~al.(2024)Wei, Lu, Du, et~al.]{wei2024}
+Wei, T., Lu, C., Du, H., et~al.
+\newblock {DeepPBI-KG}: a deep learning method for the prediction of
+  phage-bacteria interactions based on key genes.
+\newblock \emph{Briefings in Bioinformatics}, 25\penalty0 (6):\penalty0
+  bbae484, 2024.
+
+\bibitem[Yang et~al.(2024)Yang, Wang, Lu, et~al.]{yang2024opro}
+Yang, C., Wang, X., Lu, Y., et~al.
+\newblock Large language models as optimizers.
+\newblock In \emph{International Conference on Learning Representations
+  (ICLR)}, 2024.
+
+\end{thebibliography}
