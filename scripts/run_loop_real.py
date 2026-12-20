@@ -42,6 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from _env import load_env  # noqa: E402
 from phagesim.real import catalogue_real as cat  # noqa: E402
 from phagesim.real import critic_real, evaluate_real as ev, loaders, splits  # noqa: E402
 from phagesim.search import (  # noqa: E402
@@ -146,6 +147,7 @@ def main() -> int:
                  if catalogue is not None
                  else [{"name": n, "scope": n.split(".")[0], "dim": 0,
                         "description": "mock block"} for n in names])
+        load_env()
         proposer = AnthropicProposer(model=args.model, temperature=args.temperature,
                                      cards=cards, scoring_note=SCORING_NOTE)
 

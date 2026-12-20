@@ -42,6 +42,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
+from _env import anthropic_key_problem, load_env  # noqa: E402
 from phagesim.cli import BUDGET, final_score  # noqa: E402
 from phagesim.evaluate import build_benchmark  # noqa: E402
 from phagesim.search import AnthropicProposer, run_search  # noqa: E402
@@ -62,8 +63,10 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=None)
     args = ap.parse_args()
 
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        print("ANTHROPIC_API_KEY is not set; nothing was run.", file=sys.stderr)
+    load_env()
+    problem = anthropic_key_problem()
+    if problem:
+        print(f"{problem} Nothing was run.", file=sys.stderr)
         return 2
 
     world = make_world(args.world_seed)

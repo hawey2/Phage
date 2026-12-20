@@ -15,7 +15,7 @@ branch waited on was the join between the two, and that join now exists.
 | G1 catalogue, real panel | done, unreviewed | **done, reviewed** — 9 blocks; 235 columns on the real panel (175 identity + 24 + 2 + 24 + 3 + 2 + 2 + 3) | `src/phagesim/real/catalogue_real.py` |
 | G2 per-block code | done, unreviewed | **done, reviewed** — see the review findings below | same |
 | G3 loop on the real interface | not started | **done, with one open design question** | `scripts/run_loop_real.py`, `src/phagesim/real/critic_real.py` |
-| G4 five live proposer runs | not started | **blocked: no `ANTHROPIC_API_KEY`** | `scripts/live_arms.py` |
+| G4 five live proposer runs | not started | **blocked: the key in `.env` is an OpenAI key** | `scripts/live_arms.py` |
 | G5 literature-overlap audit | not started | **done**, but its bibliography entries were never applied | `reports/G5_literature_overlap_audit.md` |
 | G6 perplexity, LLM-SR App. C | not started | **cannot be done as written**; the substitute is already pre-registered in G5 §4.4 | this file |
 | G7 anonymised control in the table | not started | **done** | `proposal/final_proposal.tex` |
@@ -123,10 +123,28 @@ The fixture plants an easy mechanism, so both arms score around AP 0.45 where
 the real panel sits at 0.03. They are there to show the loop spends its budget,
 refits context inside every fold, and scores the selected set out of fold.
 
-## G4 is the next thing to run, and it is blocked on one secret
+## G4 is the next thing to run, and it is blocked on the wrong credential
 
-`scripts/live_arms.py` is written and the model default is now
-`claude-opus-5-5`. With a key:
+`.env` is read automatically now (`scripts/_env.py`, and `.env` is in
+`.gitignore`; keep it there). It holds `API_KEY`, which the loader maps to
+`ANTHROPIC_API_KEY` — but the value is an **OpenAI** key: it begins `sk-proj-`,
+where Anthropic keys begin `sk-ant-`, and `api.anthropic.com` answers 401.
+`anthropic_key_problem()` now catches that shape before a run starts, so the
+failure costs nothing instead of appearing three minutes in.
+
+Two ways forward, and they are not equivalent:
+
+* **An Anthropic key.** This is the one that produces the number G4 is for.
+  The replayed transcript behind 0.792 ± 0.040 was written by Claude, so only
+  Claude runs give an error bar *on that figure*.
+* **An OpenAI proposer.** About thirty lines beside `AnthropicProposer`, since
+  the prompt is already provider-neutral text and the loop no longer cares who
+  answers. What it yields is a different and still publishable result — how far
+  the selection depends on the model — but it is not the missing error bar, and
+  it should be reported as its own arm rather than folded into the headline.
+
+`scripts/live_arms.py` is otherwise ready and the model default is now
+`claude-opus-5-5`. With a working key:
 
 ```bash
 export ANTHROPIC_API_KEY=...
