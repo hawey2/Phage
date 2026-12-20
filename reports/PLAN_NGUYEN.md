@@ -12,14 +12,45 @@ branch waited on was the join between the two, and that join now exists.
 
 | Item | Was | Now | Where |
 | --- | --- | --- | --- |
-| G1 catalogue, real panel | done, unreviewed | done, reviewed; blinded descriptions added | `src/phagesim/real/catalogue_real.py` |
-| G2 per-block code | done, unreviewed | done; exercised end to end on a fixture | same |
-| G3 loop on the real interface | not started | **done** | `scripts/run_loop_real.py`, `src/phagesim/real/critic_real.py` |
+| G1 catalogue, real panel | done, unreviewed | **done, reviewed** — 9 blocks; 235 columns on the real panel (175 identity + 24 + 2 + 24 + 3 + 2 + 2 + 3) | `src/phagesim/real/catalogue_real.py` |
+| G2 per-block code | done, unreviewed | **done, reviewed** — see the review findings below | same |
+| G3 loop on the real interface | not started | **done, with one open design question** | `scripts/run_loop_real.py`, `src/phagesim/real/critic_real.py` |
 | G4 five live proposer runs | not started | **blocked: no `ANTHROPIC_API_KEY`** | `scripts/live_arms.py` |
-| G5 literature-overlap audit | not started | done | `reports/G5_literature_overlap_audit.md` |
-| G6 perplexity, LLM-SR App. C | not started | **respecified** — see below | this file |
+| G5 literature-overlap audit | not started | **done**, but its bibliography entries were never applied | `reports/G5_literature_overlap_audit.md` |
+| G6 perplexity, LLM-SR App. C | not started | **cannot be done as written**; the substitute is already pre-registered in G5 §4.4 | this file |
 | G7 anonymised control in the table | not started | **done** | `proposal/final_proposal.tex` |
-| G8 voice and stale claims | not started | **done** (one stale sentence; voice was already first person) | same |
+| G8 first-person voice | not started | **done** (one stale sentence; the voice was already first person) | same |
+| G8 Acknowledgement | not started | **not done** — two placeholders remain, and neither is ours to fill | `proposal/final_proposal.tex` L284–288 |
+
+### What was verified, and how
+
+* **235 columns.** `results/regimes.json` records `all_blocks` at dim 235 with
+  nine blocks, and the per-block dims add up to it at `profile_dim=24`. The
+  fixture gives 103 because it has fewer clusters, not because the catalogue
+  differs.
+* **PCA is fitted on training entities only** (`_fit_pca(mat, rows=train_*)`),
+  as the milestone claims.
+* **The context is refit inside every fold** — `prepare_context(..., train=tr)`
+  at `evaluate_real.py:221` and `:288`. The leak the milestone warns about is
+  genuinely closed.
+* **The neighbour block never scores a phage against itself**
+  (`if int(q) == int(j): continue`).
+
+### Review findings on G1/G2, none fatal
+
+1. **The identity blocks' vocabulary is built from the whole panel**, not from
+   training entities (`hg_vals = sorted(set(bench.host_groups))`). No label
+   touches it, so it is not leakage, but the column count of a feature set then
+   depends on the full panel. Worth one sentence in Methods before a reviewer
+   asks.
+2. **Inconsistent missing-value handling.** `_enc_rbp_inventory` wraps its
+   columns in `nan_to_num`; `_enc_locus_size` does not. The estimator handles
+   NaN natively so neither is wrong, but the spec asks each block to *state* a
+   missing-data policy, and these two state different ones for no reason.
+3. **The affinity block signals "unobserved" only through `log1p(n) = 0`.**
+   That is recoverable by the model, but the expansion spec's own rule for the
+   new blocks is an explicit indicator column. Apply the same rule here when
+   the catalogue is next touched.
 
 ## What G3 turned out to be
 
@@ -61,6 +92,31 @@ PYTHONPATH=src python scripts/run_loop_real.py --scorer real --data data \
     --proposer anthropic --card-mode full --budget 19 --out results/real_loop_full.json
 ```
 
+### The open question G3 raises
+
+The loop selects on `val_gen`, which holds out **host capsule clusters and
+keeps every training phage** (`splits.build_benchmark`: `train`, `val_in` and
+`val_gen` all draw from the same 88 training phage clusters). So the selection
+signal lives entirely on the host axis — the axis the four-regime table says is
+already the workable one — while the phage axis, the one that is unsolved, is
+only visible in `test_t2` and `test_t3`, which the loop must never touch.
+
+As it stands, a loop run on the real panel would optimise the easy axis and be
+scored on the hard one. Three ways out, and this is a team decision rather than
+something to change quietly in frozen split code:
+
+1. **Add a phage-held-out validation tier.** Split the training phage clusters
+   into train and `val_phage`, and select on it or on the mean of the two. This
+   is the honest fix and it changes `build_benchmark`, which is N3 and frozen.
+2. **Select on `val_gen`, report the gap.** Keep the design and report the
+   distance between the selected set's host-axis and phage-axis scores as the
+   diagnostic. Cheapest, and consistent with Option B.
+3. **Do not run the loop on the real panel yet.** Which is already the
+   milestone's position, for a different reason — nothing clears the floor.
+
+The simulator's pre-registered H2 ("the selection objective does not matter")
+was tested only across host-axis variants, so it says nothing about this.
+
 `results/wiring/` holds two completed fixture runs (greedy and random, 19 calls
 each, cross-fitted both-unseen scoring at the end). **They are not results.**
 The fixture plants an easy mechanism, so both arms score around AP 0.45 where
@@ -94,6 +150,24 @@ Two numbers come out, and both go straight into the milestone's weakest spot:
 Cost is about 30 model calls per arm. Nothing else on this branch depends on it,
 so run it the day the key arrives.
 
+## G5 is done, but one of its outputs was never applied
+
+Section 5 of the audit says seven references were "appended to
+`deliverable3/references.bib` in the same commit". There is no `deliverable3/`
+directory in this repo, and six of the seven keys are missing from
+`proposal/references.bib`: `dunstan2023ompk36`, `dunstan2021depolymerase`,
+`latka2019rbp`, `noreika2023rak2`, `lukianova2023k5`, `ferriol2024hunting`
+(only `lam2022kaptive` is there). The audit cites them, so any document that
+reuses its claims will not compile its citations. Half an hour of work, and it
+has to happen before the audit is quoted anywhere.
+
+Section 4 of the audit also **pre-registers the protocol for the real-data
+run**, including blind coding, a fixed PubMed search protocol, and an
+attribution experiment that refits the selected set with the `established`-
+justified blocks removed. Item 4.4 — the negative control that asks the model
+what it would use with no catalogue and no evaluator — is specified as
+something to run *before* G3. It needs the API key, so it is blocked with G4.
+
 ## G6, respecified
 
 The original item was LLM-SR Appendix C perplexity: score the proposed feature
@@ -103,7 +177,7 @@ token log-probabilities, so there is no perplexity to compute.
 
 Three substitutes, in order of what they buy per hour spent:
 
-1. **Prior-elicitation gap (recommended).** Ask the model, in a fresh context
+1. **Prior-elicitation gap (recommended, and already pre-registered as G5 §4.4).** Ask the model, in a fresh context
    with no catalogue and no trajectory, to name the feature families it would
    use for *Klebsiella* phage–host prediction. Compare that list against the
    nine catalogue blocks and against what the loop selects. A model that names
@@ -118,6 +192,25 @@ Three substitutes, in order of what they buy per hour spent:
    qualitatively, and the overview lists G6 as the first thing to cut. If the
    milestone is close, cut it and say in Limitations that perplexity is not
    available through this API.
+
+## G8's second half needs two people, not a commit
+
+The Acknowledgement still reads:
+
+> Mentor: **[mentor name --- to be confirmed]**. ... **Nguyen Ngoc Han**:
+> literature and baseline survey, annotation catalogue, split and metric
+> protocol, Introduction and Related Work *(placeholder --- to be confirmed)*.
+
+Neither placeholder can be resolved from the repository.
+
+* **The mentor's name.** The milestone draft says "[TO CONFIRM — Nguyen Duy
+  Minh, as named in the final proposal]". He is **not** named in the final
+  proposal; it carries the same placeholder. So the milestone cites the
+  proposal for a fact the proposal does not contain, and both need the same
+  confirmation.
+* **The contribution line.** This section is graded on a fair account of who
+  did what, so it should be written by the person it describes, not inferred
+  from commits.
 
 ## Order of work
 
