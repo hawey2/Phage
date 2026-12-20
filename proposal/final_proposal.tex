@@ -40,11 +40,10 @@
 Predicting which bacteriophage lyses which bacterial strain is a sparse
 link-prediction problem whose hard part is not the classifier but the feature
 set, which biologists still design by hand, one hypothesis at a time. We ask
-whether a large language model (LLM) in a propose--execute--score loop over a
-catalogue of named genomic annotation blocks can discover those feature sets
-automatically, each proposal an interpretable hypothesis computed from
-assembled genomes and scored by a frozen evaluator the LLM never controls. We
-will evaluate the discovered sets on strain-level \emph{Klebsiella} and
+whether a large language model (LLM), looping over a catalogue of named
+genomic annotation blocks, can select those feature sets automatically: each
+proposal is a readable hypothesis, scored by an evaluator the LLM never
+controls. We evaluate the selected sets on strain-level \emph{Klebsiella} and
 \emph{Escherichia} host-range matrices under cold-start splits, against expert
 sets, classical selection and protein-language-model embeddings. We expect the
 loop to match the expert sets on an independent collection at a fraction of
@@ -94,9 +93,12 @@ returns column indices, not hypotheses.
 \centering
 \includegraphics[width=\textwidth]{figures/fig_phagehostlearn.png}
 \end{minipage}
-\caption{\textbf{Left:} DeepPBI-KG \citep{wei2024}, \emph{non-mechanistic}
-composition descriptors into a network. \textbf{Right:} PhageHostLearn
-\citep{boeckaerts2024}, ESM-2 embeddings into a \emph{black-box} extractor.}
+\caption{Both published pipelines search over models, not over features.
+\textbf{Left:} DeepPBI-KG \citep{wei2024} feeds \emph{non-mechanistic}
+composition descriptors into a neural network. \textbf{Right:} PhageHostLearn
+\citep{boeckaerts2024} pools ESM-2 embeddings in a \emph{black-box} feature
+extractor. In each case the feature vocabulary was fixed by hand before any
+model was fit.}
 \label{fig:baselines}
 \end{figure*}
 
@@ -165,9 +167,11 @@ genomes, and our held-out split is an independent collection.
 drug--target prediction (both entities seen; unseen phage; unseen host; both
 unseen) and the finding that random splits inflate performance by an order of
 magnitude~\citep{pahikkala2015} transfer to host-range matrices, where phages
-within a cluster are near-identical. We adopt it with entity-clustered splits
-and report AUPR beside AUROC: at a 3\% positive rate, an AUROC of 0.85 is
-compatible with a useless top-5 list.
+within a cluster are near-identical. We adopt it with entity-clustered splits. AUPR is our primary metric
+and AUROC is reported beside it, never instead of it: at a 3\% positive rate
+an AUROC of 0.85 is compatible with a top-5 list a clinician could not use,
+because AUROC rewards ranking the many negatives correctly while AUPR is
+driven by the few positives.
 
 \section{Method}
 
@@ -216,11 +220,29 @@ target; merged with PhageHostLearn it gives 13{,}594 pairs, 962 positives
 pairs, 7{,}976 positives, 20.8\%) tests the genus change; the simulator adds two
 collections of 16{,}200 and 8{,}400 pairs at 5.5--7.7\% positives.
 
+\textbf{Splits.} Strains are clustered by K-locus similarity at 0.995 (131
+clusters) and phages by RBP profile (44 clusters); whole clusters, never
+individual entities, are assigned to a tier. On the \emph{Klebsiella} panel
+this gives train 3{,}596 pairs / 131 positives, \texttt{val\_in} 900 / 25
+(strains whose cluster stays in training: the optimistic setting),
+\texttt{val\_gen} 1{,}360 / 54 (held-out strain clusters: the setting we select
+on), and three test tiers --- unseen strain 1{,}592 / 72, unseen phage
+1{,}204 / 29, both unseen 529 / 4. Selection reads \texttt{val\_gen} only. The
+both-unseen tier carries four positives, which is too few to separate two
+methods, so the reported both-unseen number comes from cross-fitting five
+strain-cluster folds against five phage-cluster folds, scoring all 10{,}006
+pairs by models that saw neither the strain nor the phage of the pair they
+score.
+
 \begin{table}[t]
 \centering\footnotesize
-\caption{Preliminary results, planted-mechanism simulator, 19 evaluator calls
-per arm. T3 is average precision on the independent collection (mean $\pm$
-s.d., four worlds); Leak is the selected share of lineage-shortcut blocks.}
+\caption{Preliminary results on the planted-mechanism simulator, 19 evaluator
+calls per arm. \emph{Cols} is the number of feature columns the arm selected.
+\emph{T3 AUPR} is average precision on the independent collection (mean $\pm$
+s.d.\ over four simulated worlds). \emph{Leak} is the fraction of selected
+blocks that are lineage shortcuts: lower is better, and 0.00 means the arm
+chose none. \emph{hit@5} is the fraction of strains with a true infector in
+the model's top five phages. Discussed in the text below.}
 \label{tab:prelim}
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lrrrr@{}}
@@ -238,11 +260,20 @@ LLM, anonymised catalogue & 63 & $0.394\pm0.071$ & 0.17 & 0.92 \\
 \end{tabular}
 \end{table}
 
-\textbf{Metrics.} AUPR is primary at 3--8\% positive rates, with MCC at a
-threshold fixed on validation; hit@5, the share of strains with a true infector
-in their top-5 phages, is what a clinician acts on. We also report the
-generalisation gap, $\dim(S)$ and, on the simulator, mechanism recovery and
-\emph{leak rate}.
+\textbf{Metrics.} \emph{AUPR} (average precision) is primary at 3--8\%
+positive rates and \emph{AUROC} accompanies it, for the reason given in
+Section~2. Threshold metrics (F1, MCC) need a cut-off, and ours is chosen once
+on the validation tier --- the value maximising validation F1 --- then frozen
+and applied unchanged to the test tier, so no test label influences it.
+\emph{hit@5} is the share of strains for which at least one phage that truly
+lyses them appears in the model's top five, counting only strains that have
+such a phage: it is the quantity a clinician acts on when choosing what to
+test at the bench. \emph{Leak rate} is the share of the selected blocks that
+are lineage shortcuts --- blocks encoding \emph{which family} a phage or strain
+belongs to rather than \emph{what it does}, which predict well inside one
+collection and carry nothing to a new one. It is measurable only on the
+simulator, where the shortcut blocks are known by construction. We also report
+the generalisation gap and $\dim(S)$, the number of columns.
 
 \textbf{Baselines.} (i) Expert sets --- K-locus $+$ RBP as in PhageHostLearn,
 and the \citet{gaborieau2024} adsorption factors --- in our harness;
@@ -252,32 +283,76 @@ bound on what selection buys; (iv) classical selection at matched budget
 without critic feedback, and an anonymised catalogue, bounding how much gain is
 prior knowledge, not search.
 
-\textbf{Implementation details.} The evaluator is a gradient-boosted classifier
-(\texttt{HistGradientBoosting}, 200 iterations, learning rate 0.08, 31 leaves,
-balanced class weights, fixed seed), identical across arms, so gains are
-attributable to features, not capacity; the budget is 19 evaluator calls per
-arm, $\sim$50 on real data. Annotation uses Kaptive, PHANOTATE, PhageRBPdetect
-and DefenseFinder; splits are enforced by entity clustering. Code and results
-are public.\footnote{\url{https://github.com/hawey2/Phage}}
+\textbf{Implementation details, and why this estimator.} The evaluator is a
+gradient-boosted decision-tree classifier (\texttt{HistGradientBoosting}, 200
+iterations, learning rate 0.08, 31 leaves, L2 1.0, balanced class weights,
+fixed seed), identical across arms, so a gain is attributable to the feature
+set and not to capacity. Boosted trees fit this task for three reasons from
+the standard model-selection trade-offs. The design matrix is heterogeneous ---
+one-hot identity codes beside continuous embedding components beside counts ---
+and trees are invariant to the monotone rescaling that would otherwise be
+needed to put them on one footing; the sample is small (3{,}596 training pairs,
+131 positives), where a high-capacity network would overfit and a linear model
+could not express the interaction between a phage-side and a host-side feature,
+which is exactly what adsorption is; and missing annotations are handled
+natively as their own split direction, so a phage with no called depolymerase
+is represented as such rather than imputed. Capacity is held in check by the
+leaf limit, the L2 penalty and the shallow learning rate, and class imbalance
+by balanced weights rather than resampling, which would change the base rate
+the metrics are read against.
+
+\textbf{The search can overfit the validation tier, and we bound it.} Each arm
+spends $T$ evaluator calls (19 on the simulator, $\sim$50 on real data) choosing
+the subset that scores best on \texttt{val\_gen}, so \texttt{val\_gen} is
+optimised against and its final value is biased upward --- the selection
+analogue of overfitting a hyperparameter grid. Three things bound it. The
+reported number is never the selection score: the test tier is scored once, on
+$S^\star$, after the search has stopped. The budget is small and matched across
+arms, so random search and greedy forward absorb the same selection bias and
+the comparison stays fair. And the search space is at most $2^{|\mathcal{C}|}$
+subsets of a 20-block catalogue under a dimension budget, not a continuous
+space, so 19 calls explore a small fraction of it. We additionally report the
+generalisation gap, the distance between the selection score and the test
+score, which makes an arm that bought its selection score through overfitting
+visible rather than hidden.
+
+\textbf{Tooling.} Annotation uses Kaptive, PHANOTATE, PhageRBPdetect and
+DefenseFinder; splits are enforced by entity clustering. Code and results are
+public.\footnote{\url{https://github.com/hawey2/Phage}}
 
 \textbf{Preliminary results.} To test the \emph{search procedure} before the
-real panel was loadable, we built a simulator with a planted
-adsorption mechanism, two independent collections with disjoint
-RBP-family pools, and a 20-block, 371-column catalogue of six causal, five
-leaky and nine nuisance blocks, frozen before any arm ran. In
-Table~\ref{tab:prelim} the loop beats the expert sets, random search and
-greedy forward at equal budget, selects no leaky block, and matches the
-full catalogue with 30 of 371 columns; one-shot reaches 0.487, so critic
-feedback does the work. The anonymised-catalogue control is the sharpest of
-these: stripping the biology from the block names and descriptions, and
-changing nothing else, drops the loop to $0.394\pm0.071$, which is
-statistically indistinguishable from random search at $0.405\pm0.082$. What
-the procedure contributes is therefore the prior carried by the descriptions,
-not the search, which is the \mbox{``w/o Prior''} ablation of LLM-SR
-reproduced in a new domain. Caveats: proposals were replayed from a logged transcript, so
-there is no variance over LLM runs, and \emph{a simulator is not evidence about
-Klebsiella}: only that the procedure recovers a planted mechanism and rejects a
-shortcut.
+real panel was loadable, we built a simulator with a planted adsorption
+mechanism, two independent collections with disjoint RBP-family pools, and a
+20-block, 371-column catalogue of six causal, five leaky and nine nuisance
+blocks, frozen before any arm ran.
+
+\textbf{What Table~\ref{tab:prelim} does and does not show.} The loop at
+$0.792\pm0.040$ beats the expert sets by an order of magnitude, and beats
+random search and greedy forward at equal budget. It does \emph{not} beat the
+full catalogue: $0.780\pm0.028$ is within one standard deviation of it, and we
+do not claim a higher ceiling. The difference that survives is dimensionality
+and interpretability --- 30 columns against 371, each with a stated mechanism
+--- plus a leak rate of 0.00 against 0.25, meaning the loop declined the
+shortcut blocks that the full catalogue necessarily includes. On a real panel
+the distinction matters more than it does here: selecting everything is only
+free when every block is cheap to compute, and our cross-fitted real-data runs
+show the full catalogue losing to a smaller set rather than tying with it.
+
+\textbf{Two controls carry the interpretation.} One-shot proposals, scored
+before any critic report existed, reach 0.487, so the feedback loop and not
+the prompt is doing the work. The anonymised catalogue is sharper still:
+stripping the biology from block names and descriptions, changing nothing
+else, drops the loop to $0.394\pm0.071$, statistically indistinguishable from
+random search at $0.405\pm0.082$. What the procedure contributes is the prior
+carried by the descriptions, not the search --- the \mbox{``w/o Prior''}
+ablation of LLM-SR reproduced in a new domain.
+
+\textbf{Caveats.} The $\pm$ figures are spreads over four simulated worlds with
+proposals replayed from one logged transcript, so they are not variance over
+LLM runs; independent live runs of the proposer are underway to supply that
+interval, and we will report it beside these numbers. And \emph{a simulator is
+not evidence about Klebsiella}: it shows only that the procedure recovers a
+planted mechanism and rejects a known shortcut.
 
 \section{Acknowledgement}
 
