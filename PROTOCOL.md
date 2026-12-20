@@ -142,6 +142,24 @@ Search arms, **19 evaluator calls each** (matched budget):
 | `llm_loop_selected_by_val_in` | same transcript | `val_in` | selection vs proposal |
 | `llm_one_shot` | first LLM batch only, 4 calls | `val_gen` | does feedback matter |
 
+Added 2026-12-14, after the G5 literature-overlap audit
+([`reports/G5_literature_overlap_audit.md`](reports/G5_literature_overlap_audit.md))
+found that the loop's refusal of the two affinity blocks restates the words "in
+the training panel" in those blocks' own descriptions, and its distrust of
+`phage.rbp_family` restates the clustering threshold in that block's
+description. These arms are **not** part of the frozen EXP1 design and do not
+change any number in `results/experiment1.json`; they are the next experiment,
+and both need `ANTHROPIC_API_KEY`:
+
+| Arm | Proposer | Objective | Tests |
+| --- | --- | --- | --- |
+| `live_full` | live model, full descriptions, n runs | `val_gen` | variance over LLM runs (G4) |
+| `live_blinded` | live model, `mode="blinded"` cards | `val_gen` | is leak rate = 0.00 the model's, or ours |
+
+`mode="blinded"` keeps each block's name, biological identity and encoding, and
+removes how it was computed, where its numbers come from, and any statement of
+its role in infection. Run both with `scripts/live_arms.py`.
+
 ## Hypotheses and what would falsify them
 
 - **H1** `llm_loop_val_gen` beats `expert_phagehostlearn` on `t3_aupr` within
