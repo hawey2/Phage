@@ -24,22 +24,38 @@ RESULTS = ROOT / "results"
 FIGDIR = ROOT / "proposal" / "figures"
 FIGDIR.mkdir(parents=True, exist_ok=True)
 
-# --- design-system parameters (references/palette.md, light surface) ----------
+# --- design system: Google / Material, light surface -------------------------
+# Palette validated with the data-viz skill's validator (light, #ffffff):
+#   6 slots, adjacent pairs   -> all checks PASS
+#   first 5 slots, all pairs  -> PASS with two WARNs (deutan dE 7.9 green/amber,
+#                                cyan contrast 2.47), both legal here because
+#                                every series carries a visible direct label and
+#                                the series sit at separated x positions.
+# Slot 5 green is the same hue as status good; no single figure uses both.
 SURFACE = "#ffffff"
-INK = "#191919"
-INK2 = "#666666"
-GRID = "#e7e7e7"
-AXIS = "#c2c2c2"
-HAIRLINE = "#0b0b0b"
+INK = "#202124"      # Google grey 900
+INK2 = "#5f6368"     # Google grey 700
+GRID = "#e8eaed"     # Google grey 200
+AXIS = "#dadce0"     # Google grey 300
 
-SLOT = ["#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac",
-        "#008a17", "#6a4ce2", "#ec4647"]
+SLOT = ["#4285f4",   # blue 500
+        "#e37400",   # amber 800
+        "#12b5cb",   # cyan
+        "#d01884",   # magenta
+        "#34a853",   # green 500
+        "#a142f4"]   # purple
 
-STATUS = {"good": "#0aac23", "warning": "#fbb315",
-          "serious": "#f18a59", "critical": "#dc3c3d"}
+# Google semantic colours; each ships with an icon or a word, never alone.
+STATUS = {"good": "#34a853", "warning": "#f9ab00",
+          "serious": "#fa7b17", "critical": "#ea4335"}
 
-# The ICML 2026 body face is Times. One style block for every figure, so the
-# whole set reads as one system and matches the paper it sits in.
+# Surface tints for the pipeline boxes (Material container colours).
+TINT = {"blue": "#e8f0fe", "cyan": "#e4f7fa", "amber": "#fef7e0"}
+TITLE_BLUE = "#1967d2"   # blue 800, dark enough to set as text
+TITLE_CYAN = "#007b83"   # dark cyan, likewise
+
+# Google charts are set in Roboto; Arial is its declared fallback and is the
+# nearest face installed here. One style block for every figure.
 COLUMN = 3.30   # inches, one ICML column
 PAGE = 6.90     # inches, both columns
 
@@ -47,23 +63,24 @@ plt.rcParams.update({
     "figure.facecolor": SURFACE,
     "axes.facecolor": SURFACE,
     "savefig.facecolor": SURFACE,
-    "font.family": "serif",
-    "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
-    "mathtext.fontset": "stix",
-    "font.size": 8.0,
+    "font.family": "sans-serif",
+    "font.sans-serif": ["Roboto", "Arial", "Helvetica", "DejaVu Sans"],
+    "mathtext.fontset": "dejavusans",
+    "font.size": 8.5,
     "text.color": INK,
-    "axes.labelsize": 8.0,
-    "axes.labelcolor": INK,
+    "axes.labelsize": 8.5,
+    "axes.labelcolor": INK2,
     "axes.edgecolor": AXIS,
-    "xtick.labelsize": 7.5,
-    "ytick.labelsize": 7.5,
+    "xtick.labelsize": 8.0,
+    "ytick.labelsize": 8.0,
     "xtick.color": INK2,
     "ytick.color": INK2,
-    "axes.titlesize": 8.5,
-    "axes.titleweight": "bold",
+    "axes.titlesize": 9.5,
+    "axes.titleweight": "medium",
     "axes.titlecolor": INK,
+    "axes.titlepad": 8.0,
     "legend.frameon": False,
-    "legend.fontsize": 7.5,
+    "legend.fontsize": 8.0,
 })
 
 
@@ -115,19 +132,19 @@ def fig_stage_tracker(path: Path) -> None:
 
     # --- upper tier: the selection loop --------------------------------------
     ax.text(0, 59.5, "Upper tier \u2014 the LLM chooses feature blocks",
-            fontsize=8.8, weight="bold", color=SLOT[0])
+            fontsize=8.8, weight="bold", color=TITLE_BLUE)
     box(0, yU, 23, hU, "Block catalogue",
         "9 blocks, 235 columns.\nOne card each: what it is,\nhow it is computed.",
-        status="good", tag="G1 \u00b7 G2 done", fc="#eef5fd")
+        status="good", tag="G1 \u00b7 G2 done", fc=TINT["blue"])
     box(26.5, yU, 21.5, hU, "LLM proposer",
         "gpt-5.5 reads the cards,\nreturns a block subset.\n19 calls per run.",
-        status="good", tag="G3 \u00b7 G4 done", fc="#eef5fd")
+        status="good", tag="G3 \u00b7 G4 done", fc=TINT["blue"])
     box(51.5, yU, 22.5, hU, "Frozen scorer",
         "score_feature_set(blocks)\n\u2192 AP, AUROC, MCC, hit@5.\nInterface never changes.",
-        status="good", tag="G2 done", fc="#eef5fd")
+        status="good", tag="G2 done", fc=TINT["blue"])
     box(77.5, yU, 22.5, hU, "Critic + archive",
         "Per-block importance and\nfailure cuts, returned as\nk-shot context.",
-        status="good", tag="G3 done", fc="#eef5fd")
+        status="good", tag="G3 done", fc=TINT["blue"])
 
     mid = yU + hU / 2
     for x0 in (23, 48, 74):
@@ -143,19 +160,19 @@ def fig_stage_tracker(path: Path) -> None:
 
     # --- lower tier ----------------------------------------------------------
     ax.text(0, 28.3, "Lower tier \u2014 one fixed pair classifier on the real panel",
-            fontsize=8.8, weight="bold", color=SLOT[2])
+            fontsize=8.8, weight="bold", color=TITLE_CYAN)
     box(0, yL, 23, hL, "Klebsiella panel",
         "200 strains, 105 phages,\n10,006 assayed pairs,\n333 positives (3.33%).",
-        status="good", tag="data branch, in hand", fc="#eefaf6")
+        status="good", tag="data branch, in hand", fc=TINT["cyan"])
     box(26.5, yL, 21.5, hL, "Block encoders",
         "Capsule, RBP, defence,\ndepolymerase, pair terms.\nRefit inside each fold.",
-        status="good", tag="G1 \u00b7 G2 done", fc="#eefaf6")
+        status="good", tag="G1 \u00b7 G2 done", fc=TINT["cyan"])
     box(51.5, yL, 22.5, hL, "Cross-fitted eval",
         "5 host \u00d7 5 phage folds =\n25 fits; all 10,006 pairs\nscored out of fold.",
-        status="good", tag="done", fc="#eefaf6")
+        status="good", tag="done", fc=TINT["cyan"])
     box(77.5, yL, 22.5, hL, "Still open",
         "Negative control (G6)\ncoded, not run. Second\npanel, Anthropic arm.",
-        status="warning", tag="G6 \u00b7 G8 outstanding", fc="#fff8e8")
+        status="warning", tag="G6 \u00b7 G8 outstanding", fc=TINT["amber"])
 
     midL = yL + hL / 2
     for x0 in (23, 48, 74):
@@ -292,7 +309,7 @@ def fig_cards(path: Path) -> None:
                         ha="center", va="bottom")
             else:
                 ax.plot([x], [y], marker="o", markersize=10, linestyle="",
-                        markerfacecolor=SURFACE, markeredgecolor="#c2c2c2",
+                        markerfacecolor=SURFACE, markeredgecolor=AXIS,
                         markeredgewidth=1.2, zorder=3)
         hit = sum(1 for v in vals if v > 0)
         ax.text(6.0, y, f"{hit} of 5", fontsize=8.0, color=INK,
@@ -310,8 +327,8 @@ def fig_cards(path: Path) -> None:
                markerfacecolor=STATUS["critical"], markeredgecolor=SURFACE,
                color=STATUS["critical"], label="took a leaky block (number = leak rate)"),
         Line2D([], [], marker="o", linestyle="", markersize=6,
-               markerfacecolor=SURFACE, markeredgecolor="#c2c2c2",
-               color="#c2c2c2", label="took none"),
+               markerfacecolor=SURFACE, markeredgecolor=AXIS,
+               color=AXIS, label="took none"),
     ]
     ax.legend(handles=handles, loc="lower left", bbox_to_anchor=(-0.02, -0.52),
               ncol=1, handletextpad=0.4, labelspacing=0.25)
@@ -327,8 +344,8 @@ def fig_cards(path: Path) -> None:
 
 def fig_crossfit(path: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(COLUMN, 2.05))
-    scored = "#cfe3fa"
-    train = "#f2f2f2"
+    scored = TINT["blue"]
+    train = "#f1f3f4"
 
     def grid(ax, scored_cells, title, caption):
         for i in range(5):
@@ -377,10 +394,6 @@ def fig_crossfit(path: Path) -> None:
 # =============================================================================
 # Figure 5 -- which blocks the live runs took, against the planted truth
 # =============================================================================
-
-ROLE_COLOUR = {"causal": SLOT[5], "partly causal": SLOT[2],
-               "lineage shortcut": STATUS["critical"], "neutral": "#9a9a9a"}
-
 
 def _planted_roles() -> tuple[list[str], dict[str, str]]:
     import sys
@@ -492,7 +505,8 @@ def fig_parsimony(path: Path) -> None:
     ax.set_xlabel("columns in the selected set")
     ax.set_ylabel("simulator T3 AUPR")
     ax.set_title("Accuracy is flat from 5 to 83 columns", loc="left")
-    ax.legend(loc="lower left", handletextpad=0.3, borderpad=0.2)
+    ax.legend(loc="lower left", bbox_to_anchor=(0.01, 0.10),
+              handletextpad=0.3, borderpad=0.2)
     fig.tight_layout()
     fig.savefig(path, dpi=300, bbox_inches="tight")
     plt.close(fig)
@@ -523,9 +537,10 @@ def fig_folds(path: Path) -> None:
     ax.text(4.72, base, f"base rate\n{base:.3f}", fontsize=7.0,
             color=INK2, ha="left", va="center", linespacing=1.3)
     ax.set_xticks(range(len(ARM_ORDER)))
-    ax.set_xticklabels([ARM_LABEL[a].replace(" (PhageHostLearn)", "")
-                        .replace(" ", "\n", 1) for a in ARM_ORDER],
-                       fontsize=7.0)
+    short = {"profiles_only": "Profiles\nonly", "mechanism_only": "Mech.\nonly",
+             "all_blocks": "All nine\nblocks", "expert_phagehostlearn": "Expert",
+             "pair_only": "Pair\nterms"}
+    ax.set_xticklabels([short[a] for a in ARM_ORDER], fontsize=7.0)
     ax.set_xlim(-0.6, 5.65)
     ax.set_ylim(0, 0.105)
     ax.set_ylabel("average precision")
