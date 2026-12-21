@@ -161,12 +161,15 @@ the full arm, and $0.792$ against $0.817$ blinded. The test score is
 \emph{higher} than the score the search optimised, in both arms.
 
 \textbf{The catalogue is the object the LLM reasons over.} It holds nine
-blocks and 235 columns on the real panel: capsule locus cluster and profile,
-RBP family and profile, depolymerase domains, host defence systems, phage
-anti-defence content, a neighbour-similarity block, and pair-level interaction
-terms. Each block carries a card: what it is biologically, how it is computed,
-what it costs. Defence systems and depolymerase domains were added this period
-and are the only blocks still needing an external annotation pass.
+blocks and 235 columns on the real panel: capsule locus cluster, profile and
+size (131, 24, 2); RBP family, profile and inventory (44, 24, 3); and three
+pair-level blocks --- RBP-to-locus similarity, family $\times$ cluster
+affinity, and capsule-neighbour infectors (2, 2, 3). Each block carries a
+card: what it is biologically, how it is computed, what it costs. Two further
+blocks, host defence systems and phage depolymerase domains, were written this
+period but need an external annotation pass we have not run; they are gated
+out of the catalogue when the annotation output is absent, so they are not
+among the 235 columns and appear in no result reported here.
 
 \textbf{Three card modes, which is what makes the control possible.} A card is
 served \emph{full} (identity and provenance), \emph{blinded} (identity kept,
@@ -255,9 +258,9 @@ and carry nothing to a new one. It is a property of the proposal, not the
 predictions, and is measurable only where the shortcuts are known in advance.
 \emph{The validation tier} is the part of the data the search may see: the
 loop optimises AP on it, and no test pair enters a proposal decision.
-\emph{The threshold rule}: F1 and MCC need a cut-off, so we take the
-probability maximising F1 on the validation tier, freeze it, and apply it
-unchanged to every test tier.
+\emph{The threshold rule}: MCC needs a cut-off, so we take the probability
+maximising MCC on the validation tier, freeze it, and apply it unchanged to
+every test tier.
 
 \begin{figure}[t]
 \centering
