@@ -136,6 +136,17 @@ $0.08$, 31 leaves, $L_2$ $1.0$, balanced class weights, fixed seed), chosen
 because the blocks mix one-hot identity codes with continuous profile scores
 and tree ensembles take that mix without per-block scaling.
 
+\textbf{The search can overfit the validation tier; we now measure that it
+does not.} Each arm spends a fixed budget (19 evaluator calls on the
+simulator, $\sim$50 planned on the panel) choosing whatever scores best on the
+validation tier, so that tier is optimised against and its final value is
+biased upward in principle --- the selection analogue of overfitting a
+hyperparameter grid. The test tier is scored once, after the search stops, so
+the reported number is never the selection score. Across the ten live runs the
+bias is not visible: mean selection score $0.802$ against mean test $0.807$ in
+the full arm, and $0.792$ against $0.817$ blinded. The test score is
+\emph{higher} than the score the search optimised, in both arms.
+
 \textbf{The catalogue is the object the LLM reasons over.} It holds nine
 blocks and 235 columns on the real panel: capsule locus cluster and profile,
 RBP family and profile, depolymerase domains, host defence systems, phage
