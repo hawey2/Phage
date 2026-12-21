@@ -270,7 +270,8 @@ def fig_cards(path: Path) -> None:
     ax.set_xlim(-0.6, 1.6)
     ax.set_ylim(0.796, 0.830)
     ax.set_ylabel("simulator T3 AUPR")
-    ax.set_title("Blinding the cards cost no accuracy\n(bar = mean, dots = the 5 runs)",
+    ax.set_title("Blinding did not cost accuracy; the blinded\n"
+                 "arm is higher by 0.010 (Mann-Whitney $p=0.027$)",
                  loc="left")
 
     # -- right: which runs took a leaky block ---------------------------------
