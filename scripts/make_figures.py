@@ -102,20 +102,20 @@ def recess(ax, *, y=True, x=False):
 # =============================================================================
 
 def fig_stage_tracker(path: Path) -> None:
-    fig, ax = plt.subplots(figsize=(PAGE, 4.0))
+    fig, ax = plt.subplots(figsize=(PAGE, 3.05))
     ax.set_xlim(0, 100)
-    ax.set_ylim(0, 61)
+    ax.set_ylim(0, 50)
     ax.axis("off")
 
     def box(x, y, w, h, title, sub, *, status, tag, fc):
         ax.add_patch(mpatches.FancyBboxPatch(
             (x, y), w, h, boxstyle="round,pad=0,rounding_size=1.4",
             linewidth=1.0, edgecolor=AXIS, facecolor=fc, zorder=2))
-        ax.text(x + 2.4, y + h - 2.6, title, fontsize=8.3, weight="bold",
+        ax.text(x + 2.4, y + h - 2.4, title, fontsize=8.0, weight="bold",
                 color=INK, zorder=3, va="top")
-        ax.text(x + 2.4, y + h - 7.0, sub, fontsize=6.6, color=INK2,
-                zorder=3, va="top", linespacing=1.45)
-        cy = y + 2.2
+        ax.text(x + 2.4, y + h - 6.2, sub, fontsize=6.3, color=INK2,
+                zorder=3, va="top", linespacing=1.4)
+        cy = y + 1.9
         ax.add_patch(mpatches.Circle((x + 3.0, cy), 0.8,
                                      color=STATUS[status], zorder=4))
         ax.text(x + 4.6, cy, tag, fontsize=6.8, color=INK,
@@ -127,23 +127,23 @@ def fig_stage_tracker(path: Path) -> None:
                                     linewidth=lw, linestyle=ls,
                                     shrinkA=0, shrinkB=0), zorder=1)
 
-    yU, hU = 32.0, 18.0
-    yL, hL = 7.0, 18.0
+    yU, hU = 26.5, 14.5
+    yL, hL = 6.0, 14.5
 
     # --- upper tier: the selection loop --------------------------------------
-    ax.text(0, 59.5, "Upper tier \u2014 the LLM chooses feature blocks",
+    ax.text(0, 48.6, "Upper tier \u2014 the LLM chooses feature blocks",
             fontsize=8.8, weight="bold", color=TITLE_BLUE)
     box(0, yU, 23, hU, "Block catalogue",
-        "9 blocks, 235 columns.\nOne card each: what it is,\nhow it is computed.",
+        "9 blocks, 235 columns. One card\neach: what it is, how it is computed.",
         status="good", tag="G1 \u00b7 G2 done", fc=TINT["blue"])
     box(26.5, yU, 21.5, hU, "LLM proposer",
-        "gpt-5.5 reads the cards,\nreturns a block subset.\n19 calls per run.",
+        "gpt-5.5 reads the cards, returns a\nblock subset. 19 calls per run.",
         status="good", tag="G3 \u00b7 G4 done", fc=TINT["blue"])
     box(51.5, yU, 22.5, hU, "Frozen scorer",
-        "score_feature_set(blocks)\n\u2192 AP, AUROC, MCC, hit@5.\nInterface never changes.",
+        "score_feature_set(blocks) \u2192 AP,\nAUROC, MCC, hit@5. Frozen.",
         status="good", tag="G2 done", fc=TINT["blue"])
     box(77.5, yU, 22.5, hU, "Critic + archive",
-        "Per-block importance and\nfailure cuts, returned as\nk-shot context.",
+        "Per-block importance and failure\ncuts, returned as k-shot context.",
         status="good", tag="G3 done", fc=TINT["blue"])
 
     mid = yU + hU / 2
@@ -152,26 +152,26 @@ def fig_stage_tracker(path: Path) -> None:
 
     # feedback edge, routed above the row so it crosses nothing
     top = yU + hU
-    ax.plot([88.5, 88.5, 37], [top, top + 4.0, top + 4.0], color=SLOT[0],
+    ax.plot([88.5, 88.5, 37], [top, top + 3.2, top + 3.2], color=TITLE_BLUE,
             linewidth=1.2, zorder=1, solid_capstyle="round")
-    arrow(37, top + 4.0, 37, top, colour=SLOT[0], lw=1.2)
-    ax.text(63, top + 5.0, "feedback: scores + critique, 19 rounds",
-            fontsize=7.0, color=SLOT[0], ha="center", style="italic")
+    arrow(37, top + 3.2, 37, top, colour=TITLE_BLUE, lw=1.2)
+    ax.text(63, top + 3.8, "feedback: scores + critique, 19 rounds",
+            fontsize=7.0, color=TITLE_BLUE, ha="center", style="italic")
 
     # --- lower tier ----------------------------------------------------------
-    ax.text(0, 28.3, "Lower tier \u2014 one fixed pair classifier on the real panel",
+    ax.text(0, 22.6, "Lower tier \u2014 one fixed pair classifier on the real panel",
             fontsize=8.8, weight="bold", color=TITLE_CYAN)
     box(0, yL, 23, hL, "Klebsiella panel",
-        "200 strains, 105 phages,\n10,006 assayed pairs,\n333 positives (3.33%).",
+        "200 strains, 105 phages, 10,006\nassayed pairs, 333 positives (3.3%).",
         status="good", tag="data branch, in hand", fc=TINT["cyan"])
     box(26.5, yL, 21.5, hL, "Block encoders",
-        "Capsule, RBP, defence,\ndepolymerase, pair terms.\nRefit inside each fold.",
+        "Capsule, RBP, defence, depolymerase,\npair terms. Refit inside each fold.",
         status="good", tag="G1 \u00b7 G2 done", fc=TINT["cyan"])
     box(51.5, yL, 22.5, hL, "Cross-fitted eval",
-        "5 host \u00d7 5 phage folds =\n25 fits; all 10,006 pairs\nscored out of fold.",
+        "5 host \u00d7 5 phage folds = 25 fits;\nall 10,006 pairs scored out of fold.",
         status="good", tag="done", fc=TINT["cyan"])
     box(77.5, yL, 22.5, hL, "Still open",
-        "Negative control (G6)\ncoded, not run. Second\npanel, Anthropic arm.",
+        "Negative control (G6) coded, not\nrun. Second panel, Anthropic arm.",
         status="warning", tag="G6 \u00b7 G8 outstanding", fc=TINT["amber"])
 
     midL = yL + hL / 2
@@ -180,15 +180,15 @@ def fig_stage_tracker(path: Path) -> None:
 
     # the scorer is the lower tier: one dashed link, no crossings
     arrow(62.5, yL + hL, 62.5, yU, colour=INK2, lw=1.0, style="<|-|>", ls="--")
-    ax.text(64.0, yL + hL + 1.0, "the scorer is this pipeline",
-            fontsize=6.6, color=INK2, va="bottom")
+    ax.text(64.0, yL + hL + 0.8, "the scorer is this pipeline",
+            fontsize=6.4, color=INK2, va="bottom")
 
     # status key, drawn inline so the figure keeps no empty margin
     for cx, colour, label in ((16.0, STATUS["good"], "complete and checked"),
                               (52.0, STATUS["warning"],
                                "coded or specified, not finished")):
-        ax.add_patch(mpatches.Circle((cx, 2.0), 0.8, color=colour, zorder=4))
-        ax.text(cx + 1.8, 2.0, label, fontsize=7.2, color=INK, va="center")
+        ax.add_patch(mpatches.Circle((cx, 1.5), 0.7, color=colour, zorder=4))
+        ax.text(cx + 1.6, 1.5, label, fontsize=7.0, color=INK, va="center")
 
     fig.tight_layout()
     fig.savefig(path, dpi=300, bbox_inches="tight")
