@@ -29,6 +29,12 @@ anonymised (the control that showed the prior, not the search, does the work).
 The selected set is scored once at the end, after the search has stopped, by
 the cross-fitted both-unseen protocol -- the regime the project is about.  Pass
 --no-final to skip that (25 fits) while debugging the wiring.
+
+That final number is NOT reportable as a loop result: the search selected on
+pairs the cross-fit also scores, so it is optimistic (the simulator shows ~0.04
+AP of selection bias).  A reportable real-panel result needs the nested design
+described in the milestone: the search sees only entities outside an outer
+cell's row and column, and the chosen set is scored once on that cell.
 """
 
 from __future__ import annotations
@@ -208,6 +214,15 @@ def main() -> int:
         out["final_both_unseen"] = {
             k: v for k, v in final.items() if k not in ("per_fold", "scores_by_fold")
         }
+        # The search optimised `objective` on pairs that this cross-fit also scores,
+        # so every pair has shaped the selection and no pair is left unseen by it.
+        # Measured on the simulator, that kind of selection score overstates the
+        # chosen set by ~0.04 AP (scripts/selection_bias.py). Not reportable.
+        out["final_both_unseen"]["reportable"] = False
+        out["final_both_unseen"]["warning"] = (
+            "OPTIMISTIC: the search selected on pairs this cross-fit also scores. "
+            "Report only a nested design (outer cell unseen by the search)."
+        )
     out["seconds"] = round(time.time() - t0, 1)
 
     def _plain(o):
@@ -226,7 +241,8 @@ def main() -> int:
           f"best {out['best_objective']}  blocks {selected}")
     if "final_both_unseen" in out:
         fb = out["final_both_unseen"]
-        print(f"cross-fitted both-unseen: AP {fb.get('ap')}  AUROC {fb.get('auroc')}")
+        print(f"cross-fitted both-unseen: AP {fb.get('ap')}  AUROC {fb.get('auroc')}"
+              f"   [{fb['warning']}]")
     return 0
 
 

@@ -65,6 +65,8 @@ def plain(tex: str) -> str:
 
 def estimate(path: Path, limit: float = 5.0) -> float:
     src = path.read_text()
+    # Commented-out floats and prose cost nothing on the page; drop them first.
+    src = "\n".join(ln for ln in src.split("\n") if not ln.lstrip().startswith("%"))
     body = src[src.index("\\begin{abstract}"):]
     for stop in ("\\bibliography{", "{\\fontsize"):
         if stop in body:
@@ -84,10 +86,27 @@ def estimate(path: Path, limit: float = 5.0) -> float:
         rows.append((("figure*" if wide else "figure "), img.split("/")[-1], cost / LINE))
     for m in re.finditer(r"\\begin\{table\}.*?\\end\{table\}", body, re.S):
         blk = m.group(0)
-        tab = re.search(r"\\begin\{tabular\}.*?\\end\{tabular\}", blk, re.S).group(0)
-        n = len([r for r in tab.split("\\\\") if "&" in r])
+        tab = re.search(r"\\begin\{tabular[x*]?\}.*?\\end\{tabular[x*]?\}", blk, re.S).group(0)
+        rows_tex = [r for r in tab.split("\\\\") if "&" in r]
+        n = len(rows_tex)
         cap = re.search(r"\\caption\{(.*?)\}\n", blk, re.S).group(1)
-        cost = n * 10.0 + 14 + wrap(plain(cap), CAP_FP) * 10.5
+        if "\\begin{tabularx}" in tab:
+            # Wrapped cells: a row is as tall as its tallest cell.  Column widths
+            # follow the `{@{}l Y R{0.36\\columnwidth}@{}}` spec used in the paper:
+            # a narrow date column, a fixed-width last column, X takes the rest.
+            fn = FontProperties(family="Times New Roman", size=8)
+            last = 0.36 * COL_W - 7.0
+            first = 22.0
+            mid = COL_W - last - first - 3 * 7.0
+            body_h = 0.0
+            for r in rows_tex:
+                cells = [c for c in r.split("&")]
+                widths = [first, mid, last]
+                lines = max(wrap(plain(c), fn, w) for c, w in zip(cells, widths))
+                body_h += max(1, lines) * 9.2 + 2.0
+            cost = body_h + 14 + wrap(plain(cap), CAP_FP) * 10.5
+        else:
+            cost = n * 10.0 + 14 + wrap(plain(cap), CAP_FP) * 10.5
         floats += cost
         rows.append(("table  ", f"{n} rows", cost / LINE))
 

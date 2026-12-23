@@ -203,7 +203,7 @@ ARM_LABEL = {
     "expert_phagehostlearn": "Expert (PhageHostLearn)",
     "profiles_only": "Profiles only",
     "pair_only": "Pair terms only",
-    "mechanism_only": "Mechanism only",
+    "mechanism_only": "Profiles + pair similarity",
     "all_blocks": "All 9 blocks",
 }
 ARM_ORDER = ["profiles_only", "mechanism_only", "all_blocks",
@@ -215,7 +215,7 @@ REGIME_LABEL = ["Random\npairs", "Unseen\nhost", "Unseen\nphage", "Both\nunseen"
 def fig_regimes(path: Path) -> None:
     data = json.loads((RESULTS / "regimes.json").read_text())
     base = data["base_rate"]
-    fig, ax = plt.subplots(figsize=(COLUMN, 2.85))
+    fig, ax = plt.subplots(figsize=(COLUMN, 2.4))
     recess(ax)
 
     xs = range(len(REGIMES))
@@ -232,9 +232,9 @@ def fig_regimes(path: Path) -> None:
             color=INK2, va="bottom", ha="left")
 
     # direct labels at the left end, where the arms are separated
-    nudge = {"profiles_only": 0.012, "mechanism_only": -0.016,
-             "all_blocks": 0.016, "expert_phagehostlearn": -0.004,
-             "pair_only": -0.022}
+    nudge = {"profiles_only": 0.036, "mechanism_only": -0.036,
+             "all_blocks": 0.02, "expert_phagehostlearn": -0.022,
+             "pair_only": -0.03}
     for i, arm in enumerate(ARM_ORDER):
         y = data["arms"][arm]["regimes"]["random"]["ap"]
         ax.text(-0.12, y + nudge[arm], f"{y:.2f}", fontsize=7.0,
@@ -287,8 +287,8 @@ def fig_cards(path: Path) -> None:
     ax.set_xlim(-0.6, 1.6)
     ax.set_ylim(0.796, 0.830)
     ax.set_ylabel("simulator T3 AUPR")
-    ax.set_title("Blinding did not cost accuracy; the blinded\n"
-                 "arm is higher by 0.010 (Mann-Whitney $p=0.027$)",
+    ax.set_title("Blinding did not cost accuracy. On this split\n"
+                 "the blinded arm is higher by 0.010 ($p=0.027$)",
                  loc="left")
 
     # -- right: which runs took a leaky block ---------------------------------
@@ -429,13 +429,13 @@ def fig_blocks(path: Path) -> None:
         counts[key] = c
 
     order = ["causal", "partly causal", "lineage shortcut", "neutral"]
-    taken = [g for g in groups if counts["full"][g] or counts["blinded"][g]]
+    taken = list(groups)          # every catalogue block, including the never-taken
 
     # lay the blocks out bottom-up, grouped by their planted role
     rows, bands, y = [], [], 0.0
     for r in reversed(order):
         members = sorted((g for g in taken if role[g] == r),
-                         key=lambda g: counts["full"][g] + counts["blinded"][g])
+                         key=lambda g: (counts["full"][g] + counts["blinded"][g], g))
         if not members:
             continue
         y0 = y
@@ -445,7 +445,7 @@ def fig_blocks(path: Path) -> None:
         bands.append((r, y0, y - 1.0))
         y += 0.9
 
-    fig, ax = plt.subplots(figsize=(COLUMN, 3.05))
+    fig, ax = plt.subplots(figsize=(COLUMN, 3.4))
     recess(ax, y=False, x=True)
     h = 0.36
     for yy, g in rows:
@@ -453,22 +453,28 @@ def fig_blocks(path: Path) -> None:
                 edgecolor=SURFACE, linewidth=0.8, zorder=3)
         ax.barh(yy - h / 2, counts["blinded"][g], height=h, color=SLOT[1],
                 edgecolor=SURFACE, linewidth=0.8, zorder=3)
+        # one label per row, "full | blinded", so a block nobody took reads as 0 | 0
+        top = max(counts["full"][g], counts["blinded"][g])
+        ax.text(top + 0.12, yy, f"{counts['full'][g]} | {counts['blinded'][g]}",
+                fontsize=6.3, color=INK2, va="center", ha="left", zorder=4)
 
     for label, y0, y1 in bands:
-        ax.text(6.55, (y0 + y1) / 2, label.replace(" ", "\n"), fontsize=7.0,
+        ax.text(7.1, (y0 + y1) / 2, label.replace(" ", "\n"), fontsize=7.0,
                 color=INK2, ha="right", va="center", style="italic",
                 linespacing=1.3)
-        ax.plot([5.55, 5.55], [y0 - 0.45, y1 + 0.45], color=AXIS,
+        ax.plot([6.05, 6.05], [y0 - 0.45, y1 + 0.45], color=AXIS,
                 linewidth=0.9, solid_capstyle="butt", zorder=2)
 
     ax.set_yticks([yy for yy, _ in rows])
-    ax.set_yticklabels([g.split(".", 1)[1].replace("_", " ") for _, g in rows],
-                       fontsize=7.0, color=INK)
+    base = [g.split(".", 1)[1].replace("_", " ") for _, g in rows]
+    ylabels = [f"{g.split('.', 1)[0]} {b}" if base.count(b) > 1 else b
+               for (_, g), b in zip(rows, base)]       # two blocks are both "composition"
+    ax.set_yticklabels(ylabels, fontsize=7.0, color=INK)
     ax.set_ylim(-0.9, rows[-1][0] + 0.9)
-    ax.set_xlim(0, 6.6)
+    ax.set_xlim(0, 7.15)
     ax.set_xticks(range(6))
-    ax.set_xlabel("runs that selected the block (of 5)")
-    ax.set_title("Blinding changed which blocks were taken,\nnot how many",
+    ax.set_xlabel("runs that selected the block (of 5); labels: full | blinded")
+    ax.set_title("Every catalogue block, by planted role:\nruns that selected it",
                  loc="left")
 
     handles = [mpatches.Patch(color=SLOT[0], label="full cards"),
@@ -537,7 +543,7 @@ def fig_folds(path: Path) -> None:
     ax.text(4.72, base, f"base rate\n{base:.3f}", fontsize=7.0,
             color=INK2, ha="left", va="center", linespacing=1.3)
     ax.set_xticks(range(len(ARM_ORDER)))
-    short = {"profiles_only": "Profiles\nonly", "mechanism_only": "Mech.\nonly",
+    short = {"profiles_only": "Profiles\nonly", "mechanism_only": "Profiles\n+ pair sim.",
              "all_blocks": "All nine\nblocks", "expert_phagehostlearn": "Expert",
              "pair_only": "Pair\nterms"}
     ax.set_xticklabels([short[a] for a in ARM_ORDER], fontsize=7.0)

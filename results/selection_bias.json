@@ -1,0 +1,573 @@
+{
+ "fresh_seeds": [
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "summary": {
+  "full": {
+   "bias": {
+    "mean": 0.0489,
+    "sd": 0.0155,
+    "values": [
+     0.0453,
+     0.0714,
+     0.0546,
+     0.044,
+     0.0294
+    ]
+   },
+   "optimism_val_gen": {
+    "mean": 0.0378,
+    "sd": 0.0118,
+    "values": [
+     0.0367,
+     0.0553,
+     0.0402,
+     0.034,
+     0.0228
+    ]
+   }
+  },
+  "blinded": {
+   "bias": {
+    "mean": 0.0255,
+    "sd": 0.0168,
+    "values": [
+     0.0054,
+     0.0453,
+     0.0329,
+     0.0332,
+     0.0107
+    ]
+   },
+   "optimism_val_gen": {
+    "mean": 0.023,
+    "sd": 0.0115,
+    "values": [
+     0.0132,
+     0.0367,
+     0.0267,
+     0.0294,
+     0.0092
+    ]
+   }
+  }
+ },
+ "runs": [
+  {
+   "arm": "full",
+   "run": 0,
+   "groups": [
+    "host.lps_core",
+    "host.omp_alleles",
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.gc_difference",
+    "pair.o_antigen_match"
+   ],
+   "val_gen_orig": 0.8099,
+   "t3_orig": 0.8082,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.8099,
+     "t3": 0.8082
+    },
+    "11": {
+     "val_gen": 0.8095,
+     "t3": 0.8201
+    },
+    "12": {
+     "val_gen": 0.6594,
+     "t3": 0.8252
+    },
+    "13": {
+     "val_gen": 0.7233,
+     "t3": 0.8278
+    },
+    "14": {
+     "val_gen": 0.8519,
+     "t3": 0.7978
+    },
+    "15": {
+     "val_gen": 0.8112,
+     "t3": 0.823
+    },
+    "16": {
+     "val_gen": 0.784,
+     "t3": 0.807
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": 0.0017,
+   "offset_fresh": -0.0436,
+   "bias": 0.0453,
+   "val_gen_fresh_mean": 0.7732,
+   "optimism_val_gen": 0.0367
+  },
+  {
+   "arm": "full",
+   "run": 1,
+   "groups": [
+    "host.defence_systems",
+    "host.lps_core",
+    "host.omp_alleles",
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.gc_difference",
+    "pair.o_antigen_match",
+    "phage.anti_defence_systems",
+    "phage.tail_fiber_class"
+   ],
+   "val_gen_orig": 0.8089,
+   "t3_orig": 0.8019,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.8089,
+     "t3": 0.8019
+    },
+    "11": {
+     "val_gen": 0.8093,
+     "t3": 0.8265
+    },
+    "12": {
+     "val_gen": 0.5881,
+     "t3": 0.8385
+    },
+    "13": {
+     "val_gen": 0.731,
+     "t3": 0.828
+    },
+    "14": {
+     "val_gen": 0.8518,
+     "t3": 0.7988
+    },
+    "15": {
+     "val_gen": 0.8019,
+     "t3": 0.7995
+    },
+    "16": {
+     "val_gen": 0.7394,
+     "t3": 0.8165
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": 0.007,
+   "offset_fresh": -0.0644,
+   "bias": 0.0714,
+   "val_gen_fresh_mean": 0.7536,
+   "optimism_val_gen": 0.0553
+  },
+  {
+   "arm": "full",
+   "run": 2,
+   "groups": [
+    "host.defence_systems",
+    "host.lps_core",
+    "host.omp_alleles",
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.gc_difference",
+    "pair.o_antigen_match",
+    "phage.anti_defence_systems"
+   ],
+   "val_gen_orig": 0.8036,
+   "t3_orig": 0.8034,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.8036,
+     "t3": 0.8034
+    },
+    "11": {
+     "val_gen": 0.829,
+     "t3": 0.8211
+    },
+    "12": {
+     "val_gen": 0.6116,
+     "t3": 0.8377
+    },
+    "13": {
+     "val_gen": 0.7233,
+     "t3": 0.8241
+    },
+    "14": {
+     "val_gen": 0.8518,
+     "t3": 0.8083
+    },
+    "15": {
+     "val_gen": 0.8056,
+     "t3": 0.8056
+    },
+    "16": {
+     "val_gen": 0.7593,
+     "t3": 0.8105
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": 0.0002,
+   "offset_fresh": -0.0545,
+   "bias": 0.0546,
+   "val_gen_fresh_mean": 0.7634,
+   "optimism_val_gen": 0.0402
+  },
+  {
+   "arm": "full",
+   "run": 3,
+   "groups": [
+    "host.defence_systems",
+    "host.omp_alleles",
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.gc_difference",
+    "pair.o_antigen_match",
+    "phage.anti_defence_systems"
+   ],
+   "val_gen_orig": 0.7973,
+   "t3_orig": 0.8064,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.7973,
+     "t3": 0.8064
+    },
+    "11": {
+     "val_gen": 0.8308,
+     "t3": 0.8188
+    },
+    "12": {
+     "val_gen": 0.6089,
+     "t3": 0.8348
+    },
+    "13": {
+     "val_gen": 0.7315,
+     "t3": 0.8175
+    },
+    "14": {
+     "val_gen": 0.8481,
+     "t3": 0.8057
+    },
+    "15": {
+     "val_gen": 0.8003,
+     "t3": 0.8135
+    },
+    "16": {
+     "val_gen": 0.7604,
+     "t3": 0.8086
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": -0.0091,
+   "offset_fresh": -0.0531,
+   "bias": 0.044,
+   "val_gen_fresh_mean": 0.7633,
+   "optimism_val_gen": 0.034
+  },
+  {
+   "arm": "full",
+   "run": 4,
+   "groups": [
+    "host.defence_systems",
+    "host.omp_alleles",
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.o_antigen_match",
+    "phage.anti_defence_systems"
+   ],
+   "val_gen_orig": 0.7902,
+   "t3_orig": 0.8165,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.7902,
+     "t3": 0.8165
+    },
+    "11": {
+     "val_gen": 0.8505,
+     "t3": 0.8205
+    },
+    "12": {
+     "val_gen": 0.6276,
+     "t3": 0.8351
+    },
+    "13": {
+     "val_gen": 0.7415,
+     "t3": 0.8307
+    },
+    "14": {
+     "val_gen": 0.841,
+     "t3": 0.8255
+    },
+    "15": {
+     "val_gen": 0.7862,
+     "t3": 0.8063
+    },
+    "16": {
+     "val_gen": 0.7574,
+     "t3": 0.8203
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": -0.0263,
+   "offset_fresh": -0.0557,
+   "bias": 0.0294,
+   "val_gen_fresh_mean": 0.7674,
+   "optimism_val_gen": 0.0228
+  },
+  {
+   "arm": "blinded",
+   "run": 0,
+   "groups": [
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.gc_difference",
+    "pair.o_antigen_match"
+   ],
+   "val_gen_orig": 0.7873,
+   "t3_orig": 0.822,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.7873,
+     "t3": 0.822
+    },
+    "11": {
+     "val_gen": 0.8308,
+     "t3": 0.8139
+    },
+    "12": {
+     "val_gen": 0.6571,
+     "t3": 0.8277
+    },
+    "13": {
+     "val_gen": 0.7424,
+     "t3": 0.8221
+    },
+    "14": {
+     "val_gen": 0.8268,
+     "t3": 0.8033
+    },
+    "15": {
+     "val_gen": 0.8317,
+     "t3": 0.8209
+    },
+    "16": {
+     "val_gen": 0.756,
+     "t3": 0.7976
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": -0.0347,
+   "offset_fresh": -0.0401,
+   "bias": 0.0054,
+   "val_gen_fresh_mean": 0.7741,
+   "optimism_val_gen": 0.0132
+  },
+  {
+   "arm": "blinded",
+   "run": 1,
+   "groups": [
+    "host.lps_core",
+    "host.omp_alleles",
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.gc_difference",
+    "pair.o_antigen_match"
+   ],
+   "val_gen_orig": 0.8099,
+   "t3_orig": 0.8082,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.8099,
+     "t3": 0.8082
+    },
+    "11": {
+     "val_gen": 0.8095,
+     "t3": 0.8201
+    },
+    "12": {
+     "val_gen": 0.6594,
+     "t3": 0.8252
+    },
+    "13": {
+     "val_gen": 0.7233,
+     "t3": 0.8278
+    },
+    "14": {
+     "val_gen": 0.8519,
+     "t3": 0.7978
+    },
+    "15": {
+     "val_gen": 0.8112,
+     "t3": 0.823
+    },
+    "16": {
+     "val_gen": 0.784,
+     "t3": 0.807
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": 0.0017,
+   "offset_fresh": -0.0436,
+   "bias": 0.0453,
+   "val_gen_fresh_mean": 0.7732,
+   "optimism_val_gen": 0.0367
+  },
+  {
+   "arm": "blinded",
+   "run": 2,
+   "groups": [
+    "host.lps_core",
+    "host.omp_alleles",
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.gc_difference",
+    "pair.o_antigen_match",
+    "phage.anti_defence_systems",
+    "phage.tail_fiber_class"
+   ],
+   "val_gen_orig": 0.7965,
+   "t3_orig": 0.8194,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.7965,
+     "t3": 0.8194
+    },
+    "11": {
+     "val_gen": 0.8272,
+     "t3": 0.8371
+    },
+    "12": {
+     "val_gen": 0.6351,
+     "t3": 0.8454
+    },
+    "13": {
+     "val_gen": 0.7357,
+     "t3": 0.8329
+    },
+    "14": {
+     "val_gen": 0.8372,
+     "t3": 0.7971
+    },
+    "15": {
+     "val_gen": 0.8202,
+     "t3": 0.816
+    },
+    "16": {
+     "val_gen": 0.7631,
+     "t3": 0.8248
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": -0.0229,
+   "offset_fresh": -0.0558,
+   "bias": 0.0329,
+   "val_gen_fresh_mean": 0.7698,
+   "optimism_val_gen": 0.0267
+  },
+  {
+   "arm": "blinded",
+   "run": 3,
+   "groups": [
+    "host.lps_core",
+    "host.omp_alleles",
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.gc_difference",
+    "pair.o_antigen_match",
+    "phage.rbp_family",
+    "phage.tail_fiber_class"
+   ],
+   "val_gen_orig": 0.7951,
+   "t3_orig": 0.8189,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.7951,
+     "t3": 0.8189
+    },
+    "11": {
+     "val_gen": 0.8176,
+     "t3": 0.8272
+    },
+    "12": {
+     "val_gen": 0.6312,
+     "t3": 0.823
+    },
+    "13": {
+     "val_gen": 0.7204,
+     "t3": 0.8243
+    },
+    "14": {
+     "val_gen": 0.8472,
+     "t3": 0.8164
+    },
+    "15": {
+     "val_gen": 0.8277,
+     "t3": 0.8306
+    },
+    "16": {
+     "val_gen": 0.7501,
+     "t3": 0.8147
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": -0.0238,
+   "offset_fresh": -0.057,
+   "bias": 0.0332,
+   "val_gen_fresh_mean": 0.7657,
+   "optimism_val_gen": 0.0294
+  },
+  {
+   "arm": "blinded",
+   "run": 4,
+   "groups": [
+    "host.defence_systems",
+    "host.lps_core",
+    "host.omp_alleles",
+    "pair.capsule_depolymerase_match",
+    "pair.defence_escape",
+    "pair.o_antigen_match",
+    "phage.anti_defence_systems",
+    "phage.rbp_family",
+    "phage.tail_fiber_class"
+   ],
+   "val_gen_orig": 0.7711,
+   "t3_orig": 0.8175,
+   "by_seed": {
+    "7": {
+     "val_gen": 0.7711,
+     "t3": 0.8175
+    },
+    "11": {
+     "val_gen": 0.8303,
+     "t3": 0.8205
+    },
+    "12": {
+     "val_gen": 0.5989,
+     "t3": 0.8346
+    },
+    "13": {
+     "val_gen": 0.7474,
+     "t3": 0.836
+    },
+    "14": {
+     "val_gen": 0.8401,
+     "t3": 0.817
+    },
+    "15": {
+     "val_gen": 0.8035,
+     "t3": 0.7995
+    },
+    "16": {
+     "val_gen": 0.7509,
+     "t3": 0.8062
+    }
+   },
+   "reproduces_log": true,
+   "offset_orig": -0.0464,
+   "offset_fresh": -0.0571,
+   "bias": 0.0107,
+   "val_gen_fresh_mean": 0.7619,
+   "optimism_val_gen": 0.0092
+  }
+ ]
+}
